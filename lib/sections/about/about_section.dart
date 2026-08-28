@@ -20,8 +20,8 @@ class AboutSection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 36,
-        vertical: 48,
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 32 : 48,
       ),
       child: Center(
         child: Container(
@@ -38,7 +38,7 @@ class AboutSection extends StatelessWidget {
 
               // Bio Narrative Card
               GlassContainer(
-                padding: EdgeInsets.all(isMobile ? 20 : 32),
+                padding: EdgeInsets.all(isMobile ? 18 : 32),
                 borderRadius: 20,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,17 +65,17 @@ class AboutSection extends StatelessWidget {
                           Text(
                             "Software Engineering & Mobile Specialization",
                             style: TextStyle(
-                              fontSize: isMobile ? 18 : 22,
+                              fontSize: isMobile ? 17 : 22,
                               fontWeight: FontWeight.w700,
                               color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           Text(
                             AppStrings.aboutSummary,
                             style: TextStyle(
-                              fontSize: isMobile ? 14.5 : 16,
-                              height: 1.7,
+                              fontSize: isMobile ? 13.5 : 16,
+                              height: 1.65,
                               color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
                             ),
                           ),
@@ -86,12 +86,12 @@ class AboutSection extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 36),
+              SizedBox(height: isMobile ? 24 : 36),
 
-              // Animated Impact Stats Grid (4 Cards)
+              // Animated Impact Stats Grid (4 Cards - 2x2 on Mobile!)
               _buildStatsGrid(context, isMobile, isDesktop, isDark),
 
-              const SizedBox(height: 48),
+              SizedBox(height: isMobile ? 36 : 48),
 
               // Education Timeline Card
               _buildEducationTimeline(context, isMobile, isDark),
@@ -112,8 +112,8 @@ class AboutSection extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        int crossAxisCount = isDesktop ? 4 : (isMobile ? 1 : 2);
-        double spacing = 16;
+        int crossAxisCount = isDesktop ? 4 : (constraints.maxWidth < 320 ? 1 : 2);
+        double spacing = isMobile ? 12 : 16;
         double itemWidth = (constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount;
 
         return Wrap(
@@ -126,7 +126,10 @@ class AboutSection extends StatelessWidget {
               width: itemWidth,
               child: TiltCard(
                 child: GlassContainer(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 14 : 20,
+                    vertical: isMobile ? 16 : 24,
+                  ),
                   borderRadius: 16,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,16 +138,16 @@ class AboutSection extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(10),
+                            padding: EdgeInsets.all(isMobile ? 8 : 10),
                             decoration: BoxDecoration(
                               color: stat.color.withAlpha(isDark ? 35 : 20),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Icon(stat.icon, color: stat.color, size: 20),
+                            child: Icon(stat.icon, color: stat.color, size: isMobile ? 17 : 20),
                           ),
                           Container(
-                            width: 8,
-                            height: 8,
+                            width: 7,
+                            height: 7,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: stat.color,
@@ -152,33 +155,37 @@ class AboutSection extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: isMobile ? 12 : 16),
                       CountUpText(
                         targetValue: stat.count,
                         prefix: stat.prefix,
                         suffix: stat.suffix,
                         isDecimal: isCGPA,
                         style: TextStyle(
-                          fontSize: 32,
+                          fontSize: isMobile ? 25 : 32,
                           fontWeight: FontWeight.w900,
                           color: stat.color,
-                          letterSpacing: -1.0,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        stat.label,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                          letterSpacing: -0.5,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        stat.sublabel,
+                        stat.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: isMobile ? 13.5 : 15,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        stat.sublabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: isMobile ? 11.5 : 12.5,
                           color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
                         ),
                       ),
@@ -204,12 +211,12 @@ class AboutSection extends StatelessWidget {
         Row(
           children: [
             const Icon(Icons.school_rounded, size: 22, color: AppColors.primaryLight),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 "Academic Milestones & Education",
                 style: TextStyle(
-                  fontSize: isMobile ? 20 : 24,
+                  fontSize: isMobile ? 18 : 24,
                   fontWeight: FontWeight.w700,
                   color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                 ),
@@ -217,7 +224,7 @@ class AboutSection extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: isMobile ? 16 : 24),
         ...PortfolioData.education.asMap().entries.map((entry) {
           final index = entry.key;
           final edu = entry.value;
@@ -251,30 +258,30 @@ class _EducationTimelineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: EdgeInsets.only(bottom: isMobile ? 14 : 18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Node Circle
           Container(
             margin: const EdgeInsets.only(top: 4),
-            width: 36,
-            height: 36,
+            width: isMobile ? 30 : 36,
+            height: isMobile ? 30 : 36,
             decoration: BoxDecoration(
               color: item.color.withAlpha(isDark ? 40 : 20),
               shape: BoxShape.circle,
               border: Border.all(color: item.color, width: 2),
             ),
             child: Center(
-              child: Icon(item.icon, size: 16, color: item.color),
+              child: Icon(item.icon, size: isMobile ? 14 : 16, color: item.color),
             ),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: isMobile ? 12 : 16),
 
           // Content Card
           Expanded(
             child: GlassContainer(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(isMobile ? 14 : 18),
               borderRadius: 14,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +297,7 @@ class _EducationTimelineRow extends StatelessWidget {
                             Text(
                               item.degree,
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: isMobile ? 14.5 : 16,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                               ),
@@ -299,7 +306,7 @@ class _EducationTimelineRow extends StatelessWidget {
                             Text(
                               item.institution,
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: isMobile ? 12.5 : 13.5,
                                 fontWeight: FontWeight.w500,
                                 color: item.color,
                               ),
@@ -307,8 +314,12 @@ class _EducationTimelineRow extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isMobile ? 8 : 10,
+                          vertical: isMobile ? 3 : 4,
+                        ),
                         decoration: BoxDecoration(
                           color: item.color.withAlpha(isDark ? 35 : 20),
                           borderRadius: BorderRadius.circular(8),
@@ -317,7 +328,7 @@ class _EducationTimelineRow extends StatelessWidget {
                         child: Text(
                           item.gradeOrCgpa,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: isMobile ? 11 : 12,
                             fontWeight: FontWeight.w700,
                             color: item.color,
                           ),
@@ -325,11 +336,11 @@ class _EducationTimelineRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: isMobile ? 6 : 8),
                   Text(
                     item.description,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: isMobile ? 12.5 : 13,
                       height: 1.5,
                       color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
                     ),
@@ -343,3 +354,4 @@ class _EducationTimelineRow extends StatelessWidget {
     );
   }
 }
+

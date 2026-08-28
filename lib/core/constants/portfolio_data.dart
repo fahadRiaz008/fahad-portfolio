@@ -8,7 +8,7 @@ class PortfolioData {
   // Animated Impact Counter Stats
   static const List<StatItem> stats = [
     StatItem(
-      count: 5,
+      count: 15,
       suffix: "+",
       label: "Real-World Projects",
       sublabel: "Cross-platform Flutter & Web apps",

@@ -27,8 +27,8 @@ class ProjectsSection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 36,
-        vertical: 48,
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 32 : 48,
       ),
       child: Center(
         child: Container(
@@ -55,7 +55,7 @@ class ProjectsSection extends StatelessWidget {
                       final isSelected = currentFilter == cat;
 
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: ChoiceChip(
                           selected: isSelected,
                           onSelected: (_) => portfolioController.setProjectCategory(cat),
@@ -63,7 +63,7 @@ class ProjectsSection extends StatelessWidget {
                           label: Text(
                             cat,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: isMobile ? 12 : 13,
                               fontWeight: FontWeight.w600,
                               color: isSelected
                                   ? Colors.white
@@ -89,7 +89,7 @@ class ProjectsSection extends StatelessWidget {
                 );
               }),
 
-              const SizedBox(height: 36),
+              SizedBox(height: isMobile ? 24 : 36),
 
               // Project Cards Grid
               Obx(() {
@@ -114,7 +114,7 @@ class ProjectsSection extends StatelessWidget {
                 return LayoutBuilder(
                   builder: (context, constraints) {
                     int crossAxisCount = isDesktop ? 3 : (isTablet ? 2 : 1);
-                    double spacing = 20;
+                    double spacing = isMobile ? 14 : 20;
                     double itemWidth =
                         (constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount;
 
@@ -127,6 +127,7 @@ class ProjectsSection extends StatelessWidget {
                           child: _ProjectCard(
                             project: project,
                             isDark: isDark,
+                            isMobile: isMobile,
                             onTap: () => ProjectDetailModal.show(context, project),
                           ),
                         );
@@ -146,11 +147,13 @@ class ProjectsSection extends StatelessWidget {
 class _ProjectCard extends StatelessWidget {
   final ProjectItem project;
   final bool isDark;
+  final bool isMobile;
   final VoidCallback onTap;
 
   const _ProjectCard({
     required this.project,
     required this.isDark,
+    required this.isMobile,
     required this.onTap,
   });
 
@@ -159,7 +162,7 @@ class _ProjectCard extends StatelessWidget {
     return TiltCard(
       onTap: onTap,
       child: GlassContainer(
-        padding: const EdgeInsets.all(22),
+        padding: EdgeInsets.all(isMobile ? 16 : 22),
         borderRadius: 18,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +177,7 @@ class _ProjectCard extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                         decoration: BoxDecoration(
                           color: project.accentColor.withAlpha(isDark ? 30 : 15),
                           borderRadius: BorderRadius.circular(8),
@@ -185,7 +188,7 @@ class _ProjectCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.8,
                             color: project.accentColor,
@@ -209,21 +212,21 @@ class _ProjectCard extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 14),
+                SizedBox(height: isMobile ? 10 : 14),
 
                 // Project Title with Icon
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: EdgeInsets.all(isMobile ? 7 : 8),
                       decoration: BoxDecoration(
                         color: project.accentColor.withAlpha(isDark ? 30 : 15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
                         project.icon,
-                        size: 18,
+                        size: isMobile ? 16 : 18,
                         color: project.accentColor,
                       ),
                     ),
@@ -232,7 +235,7 @@ class _ProjectCard extends StatelessWidget {
                       child: Text(
                         project.title,
                         style: TextStyle(
-                          fontSize: 16.5,
+                          fontSize: isMobile ? 15.5 : 16.5,
                           fontWeight: FontWeight.w800,
                           color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                         ),
@@ -241,7 +244,7 @@ class _ProjectCard extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
 
                 // Subtitle / short description
                 Text(
@@ -249,13 +252,13 @@ class _ProjectCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: isMobile ? 12 : 12.5,
                     color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
                     height: 1.4,
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                SizedBox(height: isMobile ? 12 : 16),
 
                 // Quantified Impact Metric Highlights
                 if (project.metrics.isNotEmpty)
@@ -279,7 +282,7 @@ class _ProjectCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: isMobile ? 12.5 : 13.5,
                                   fontWeight: FontWeight.w800,
                                   color: project.accentColor,
                                 ),
@@ -289,7 +292,7 @@ class _ProjectCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: isMobile ? 10 : 10.5,
                                   color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
                                 ),
                               ),
@@ -300,15 +303,18 @@ class _ProjectCard extends StatelessWidget {
                     ),
                   ),
 
-                const SizedBox(height: 14),
+                SizedBox(height: isMobile ? 10 : 14),
 
                 // Tech stack tags
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: 5,
+                  runSpacing: 5,
                   children: project.techStack.take(4).map((tech) {
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isMobile ? 7 : 8,
+                        vertical: isMobile ? 2.5 : 3,
+                      ),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(6),
@@ -319,7 +325,7 @@ class _ProjectCard extends StatelessWidget {
                       child: Text(
                         tech,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: isMobile ? 10.5 : 11,
                           fontWeight: FontWeight.w500,
                           color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                         ),
@@ -330,7 +336,7 @@ class _ProjectCard extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 16),
+            SizedBox(height: isMobile ? 12 : 16),
 
             // Bottom trigger
             Row(
@@ -339,7 +345,7 @@ class _ProjectCard extends StatelessWidget {
                 Text(
                   "View Details",
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: isMobile ? 11.5 : 12,
                     fontWeight: FontWeight.w700,
                     color: project.accentColor,
                   ),
@@ -357,3 +363,4 @@ class _ProjectCard extends StatelessWidget {
     );
   }
 }
+

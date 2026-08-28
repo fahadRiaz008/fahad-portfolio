@@ -22,8 +22,8 @@ class ContactSection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 36,
-        vertical: 48,
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 32 : 48,
       ),
       child: Center(
         child: Container(
@@ -58,7 +58,7 @@ class ContactSection extends StatelessWidget {
                   : Column(
                       children: [
                         _buildContactInfo(isDark, isMobile),
-                        const SizedBox(height: 36),
+                        SizedBox(height: isMobile ? 24 : 36),
                         _buildContactForm(context, contactController, isDark, isMobile),
                       ],
                     ),
@@ -76,21 +76,21 @@ class ContactSection extends StatelessWidget {
         Text(
           "Direct Communication Channels",
           style: TextStyle(
-            fontSize: 20,
+            fontSize: isMobile ? 18 : 20,
             fontWeight: FontWeight.w800,
             color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Text(
           "I am open to full-time roles, freelance projects, and remote Flutter engineering contracts.",
           style: TextStyle(
-            fontSize: 14,
-            height: 1.6,
+            fontSize: isMobile ? 13 : 14,
+            height: 1.55,
             color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
           ),
         ),
-        const SizedBox(height: 24),
+        SizedBox(height: isMobile ? 16 : 24),
 
         _buildContactCard(
           icon: Icons.email_rounded,
@@ -98,9 +98,10 @@ class ContactSection extends StatelessWidget {
           value: AppStrings.email,
           color: AppColors.primary,
           isDark: isDark,
+          isMobile: isMobile,
           onTap: () => UrlHelper.sendEmail(toEmail: AppStrings.email),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: isMobile ? 10 : 14),
 
         _buildContactCard(
           icon: Icons.phone_rounded,
@@ -108,9 +109,10 @@ class ContactSection extends StatelessWidget {
           value: AppStrings.phone,
           color: AppColors.secondary,
           isDark: isDark,
+          isMobile: isMobile,
           onTap: () => UrlHelper.makePhoneCall(AppStrings.phone),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: isMobile ? 10 : 14),
 
         _buildContactCard(
           icon: Icons.chat_rounded,
@@ -118,9 +120,10 @@ class ContactSection extends StatelessWidget {
           value: AppStrings.phone,
           color: AppColors.accent,
           isDark: isDark,
+          isMobile: isMobile,
           onTap: () => UrlHelper.launchCustomUrl(AppStrings.whatsappUrl),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: isMobile ? 10 : 14),
 
         _buildContactCard(
           icon: Icons.work_rounded,
@@ -128,9 +131,10 @@ class ContactSection extends StatelessWidget {
           value: "linkedin.com/in/${AppStrings.linkedinUsername}",
           color: AppColors.accentPurple,
           isDark: isDark,
+          isMobile: isMobile,
           onTap: () => UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: isMobile ? 10 : 14),
 
         _buildContactCard(
           icon: Icons.location_on_rounded,
@@ -138,6 +142,7 @@ class ContactSection extends StatelessWidget {
           value: AppStrings.location,
           color: AppColors.accentOrange,
           isDark: isDark,
+          isMobile: isMobile,
         ),
       ],
     );
@@ -149,24 +154,28 @@ class ContactSection extends StatelessWidget {
     required String value,
     required Color color,
     required bool isDark,
+    required bool isMobile,
     VoidCallback? onTap,
   }) {
     return TiltCard(
       onTap: onTap,
       child: GlassContainer(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        padding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 14 : 18,
+          vertical: isMobile ? 12 : 14,
+        ),
         borderRadius: 14,
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
+              padding: EdgeInsets.all(isMobile ? 8 : 10),
               decoration: BoxDecoration(
                 color: color.withAlpha(isDark ? 30 : 15),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 20, color: color),
+              child: Icon(icon, size: isMobile ? 18 : 20, color: color),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: isMobile ? 10 : 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +183,7 @@ class ContactSection extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: isMobile ? 11 : 11.5,
                       fontWeight: FontWeight.w600,
                       color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
                     ),
@@ -182,8 +191,10 @@ class ContactSection extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: isMobile ? 13 : 14,
                       fontWeight: FontWeight.w700,
                       color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                     ),
@@ -194,7 +205,7 @@ class ContactSection extends StatelessWidget {
             if (onTap != null)
               Icon(
                 Icons.arrow_forward_ios_rounded,
-                size: 13,
+                size: 12,
                 color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
               ),
           ],
@@ -210,7 +221,7 @@ class ContactSection extends StatelessWidget {
     bool isMobile,
   ) {
     return GlassContainer(
-      padding: EdgeInsets.all(isMobile ? 20 : 32),
+      padding: EdgeInsets.all(isMobile ? 16 : 32),
       borderRadius: 20,
       child: Form(
         key: controller.formKey,
@@ -220,20 +231,20 @@ class ContactSection extends StatelessWidget {
             Text(
               "Send a Direct Message",
               style: TextStyle(
-                fontSize: 20,
+                fontSize: isMobile ? 18 : 20,
                 fontWeight: FontWeight.w800,
                 color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               "Fill out this form and it will prepare a pre-formatted message sent directly to Fahad.",
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: isMobile ? 12.5 : 13.5,
                 color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: isMobile ? 16 : 24),
 
             // Name Field
             TextFormField(
@@ -245,7 +256,7 @@ class ContactSection extends StatelessWidget {
                 hintText: "e.g. John Doe / Tech Recruiter",
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: isMobile ? 12 : 18),
 
             // Email Field
             TextFormField(
@@ -258,7 +269,7 @@ class ContactSection extends StatelessWidget {
                 hintText: "name@company.com",
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: isMobile ? 12 : 18),
 
             // Message Field
             TextFormField(
@@ -274,7 +285,7 @@ class ContactSection extends StatelessWidget {
                 hintText: "Tell me about your project, timeline, or job role...",
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: isMobile ? 18 : 24),
 
             // Submit Button
             Obx(() {
@@ -282,7 +293,7 @@ class ContactSection extends StatelessWidget {
                 text: "Send Message Now",
                 icon: Icons.send_rounded,
                 width: double.infinity,
-                height: 50,
+                height: isMobile ? 46 : 50,
                 isLoading: controller.isSubmitting.value,
                 onPressed: () => controller.submitContactForm(context),
               );
@@ -293,3 +304,4 @@ class ContactSection extends StatelessWidget {
     );
   }
 }
+

@@ -19,7 +19,7 @@ class AppStrings {
 
   // Positioning & Taglines
   static const String heroSummary =
-      "Building high-performance, fluid 60fps mobile & web applications with Flutter and modern cloud architectures. Specialized in crafting scalable cross-platform software with clean code and remarkable UI/UX.";
+      "Building high-performance mobile & web applications with Flutter and modern cloud architectures. Crafting scalable cross-platform software with clean code and robust engineering.";
 
   static const String aboutSummary =
       "Software Engineering graduate (CGPA 3.38/4.0, University of Gujrat) with hands-on experience in Flutter mobile development and Firebase integration. Certified Flutter developer skilled in building cross-platform mobile applications end-to-end — from UI design to backend integration and deployment.";

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_strings.dart';
 import '../core/constants/portfolio_data.dart';
+import '../core/utils/responsive_layout.dart';
 import '../core/utils/url_helper.dart';
 import 'common/custom_buttons.dart';
 import 'common/glass_container.dart';
@@ -10,13 +11,18 @@ class ResumeModal extends StatelessWidget {
   const ResumeModal({super.key});
 
   static void show(BuildContext context) {
+    final isMobile = ResponsiveLayout.isMobile(context);
+
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder: (context) => const Dialog(
+      builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
-        insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        child: ResumeModal(),
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 12 : 20,
+          vertical: isMobile ? 16 : 24,
+        ),
+        child: const ResumeModal(),
       ),
     );
   }
@@ -24,16 +30,17 @@ class ResumeModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isMobile = ResponsiveLayout.isMobile(context);
     final size = MediaQuery.of(context).size;
 
     return Center(
       child: Container(
         constraints: BoxConstraints(
           maxWidth: 720,
-          maxHeight: size.height * 0.88,
+          maxHeight: size.height * 0.90,
         ),
         child: GlassContainer(
-          padding: const EdgeInsets.all(28),
+          padding: EdgeInsets.all(isMobile ? 16 : 28),
           borderRadius: 20,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -41,44 +48,43 @@ class ResumeModal extends StatelessWidget {
             children: [
               // Header
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withAlpha(30),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(
-                          Icons.picture_as_pdf_rounded,
-                          color: Color(0xFFEF4444),
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Fahad Riaz — Resume",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
-                            ),
+                  Container(
+                    padding: EdgeInsets.all(isMobile ? 8 : 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withAlpha(30),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.picture_as_pdf_rounded,
+                      color: const Color(0xFFEF4444),
+                      size: isMobile ? 18 : 22,
+                    ),
+                  ),
+                  SizedBox(width: isMobile ? 10 : 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Fahad Riaz — Resume",
+                          style: TextStyle(
+                            fontSize: isMobile ? 16 : 18,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                           ),
-                          Text(
-                            "Flutter Developer | Software Engineer",
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-                            ),
+                        ),
+                        Text(
+                          "Flutter Developer | Software Engineer",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: isMobile ? 11.5 : 13,
+                            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -90,7 +96,7 @@ class ResumeModal extends StatelessWidget {
                 ],
               ),
               Divider(
-                height: 32,
+                height: isMobile ? 20 : 32,
                 thickness: 1,
                 color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
               ),
@@ -102,48 +108,48 @@ class ResumeModal extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Bio overview
-                      _buildSectionTitle("PROFESSIONAL SUMMARY", isDark),
+                      _buildSectionTitle("PROFESSIONAL SUMMARY", isDark, isMobile),
                       const SizedBox(height: 6),
                       Text(
                         AppStrings.aboutSummary,
                         style: TextStyle(
-                          fontSize: 13.5,
-                          height: 1.6,
+                          fontSize: isMobile ? 12.5 : 13.5,
+                          height: 1.55,
                           color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: isMobile ? 14 : 20),
 
                       // Key Qualifications
-                      _buildSectionTitle("CORE QUALIFICATIONS", isDark),
+                      _buildSectionTitle("CORE QUALIFICATIONS", isDark, isMobile),
                       const SizedBox(height: 8),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
-                          _buildChip("BS Software Engineering (CGPA 3.38)", AppColors.primary, isDark),
-                          _buildChip("Flutter Developer Intern (DevEx)", AppColors.secondary, isDark),
-                          _buildChip("PSDI Govt. Certified Flutter Developer", AppColors.accent, isDark),
-                          _buildChip("Firebase Realtime & Auth", AppColors.accentOrange, isDark),
-                          _buildChip("GetX Architecture", AppColors.accentPurple, isDark),
+                          _buildChip("BS Software Engineering (CGPA 3.38)", AppColors.primary, isDark, isMobile),
+                          _buildChip("Flutter Developer Intern (DevEx)", AppColors.secondary, isDark, isMobile),
+                          _buildChip("PSDI Govt. Certified Flutter Developer", AppColors.accent, isDark, isMobile),
+                          _buildChip("Firebase Realtime & Auth", AppColors.accentOrange, isDark, isMobile),
+                          _buildChip("GetX Architecture", AppColors.accentPurple, isDark, isMobile),
                         ],
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: isMobile ? 14 : 20),
 
                       // Education
-                      _buildSectionTitle("EDUCATION", isDark),
+                      _buildSectionTitle("EDUCATION", isDark, isMobile),
                       const SizedBox(height: 8),
                       ...PortfolioData.education.map(
                         (edu) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(top: 4, right: 10),
+                                padding: const EdgeInsets.only(top: 3, right: 8),
                                 child: Icon(
                                   Icons.school,
-                                  size: 16,
+                                  size: isMobile ? 14 : 16,
                                   color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
                                 ),
                               ),
@@ -155,14 +161,14 @@ class ResumeModal extends StatelessWidget {
                                       "${edu.degree} — ${edu.institution}",
                                       style: TextStyle(
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 13.5,
+                                        fontSize: isMobile ? 12.5 : 13.5,
                                         color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
                                       ),
                                     ),
                                     Text(
                                       "${edu.period} • ${edu.gradeOrCgpa}",
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: isMobile ? 11 : 12,
                                         color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
                                       ),
                                     ),
@@ -178,26 +184,29 @@ class ResumeModal extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: isMobile ? 16 : 24),
               Divider(
                 height: 1,
                 thickness: 1,
                 color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: isMobile ? 12 : 18),
 
               // Action Buttons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   GlassOutlineButton(
                     text: "Close",
+                    height: isMobile ? 40 : 44,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
-                  const SizedBox(width: 12),
                   GradientButton(
                     text: "Download PDF",
                     icon: Icons.download_rounded,
+                    height: isMobile ? 40 : 44,
                     onPressed: () {
                       UrlHelper.downloadResume();
                     },
@@ -211,11 +220,11 @@ class ResumeModal extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title, bool isDark) {
+  Widget _buildSectionTitle(String title, bool isDark, bool isMobile) {
     return Text(
       title,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: isMobile ? 10.5 : 12,
         fontWeight: FontWeight.w800,
         letterSpacing: 1.2,
         color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
@@ -223,9 +232,12 @@ class ResumeModal extends StatelessWidget {
     );
   }
 
-  Widget _buildChip(String label, Color color, bool isDark) {
+  Widget _buildChip(String label, Color color, bool isDark, bool isMobile) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 8 : 10,
+        vertical: isMobile ? 3.5 : 5,
+      ),
       decoration: BoxDecoration(
         color: color.withAlpha(isDark ? 30 : 20),
         borderRadius: BorderRadius.circular(8),
@@ -234,7 +246,7 @@ class ResumeModal extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: isMobile ? 11 : 12,
           fontWeight: FontWeight.w600,
           color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
         ),
@@ -242,3 +254,4 @@ class ResumeModal extends StatelessWidget {
     );
   }
 }
+

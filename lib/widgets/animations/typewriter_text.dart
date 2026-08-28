@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 class TypewriterText extends StatefulWidget {
   final List<String> texts;
   final TextStyle? style;
+  final TextAlign? textAlign;
   final Duration typingSpeed;
   final Duration pauseDuration;
   final Duration deletingSpeed;
@@ -12,6 +13,7 @@ class TypewriterText extends StatefulWidget {
     super.key,
     required this.texts,
     this.style,
+    this.textAlign,
     this.typingSpeed = const Duration(milliseconds: 90),
     this.pauseDuration = const Duration(milliseconds: 1800),
     this.deletingSpeed = const Duration(milliseconds: 50),
@@ -106,6 +108,7 @@ class _TypewriterTextState extends State<TypewriterText> {
         Flexible(
           child: Text(
             displayedText,
+            textAlign: widget.textAlign,
             style: widget.style,
           ),
         ),

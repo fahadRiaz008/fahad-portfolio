@@ -11,6 +11,52 @@ import '../resume_modal.dart';
 class MobileDrawer extends StatelessWidget {
   const MobileDrawer({super.key});
 
+  IconData _getNavIcon(String item) {
+    switch (item) {
+      case 'Home':
+        return Icons.home_rounded;
+      case 'About':
+        return Icons.person_rounded;
+      case 'Skills':
+        return Icons.bolt_rounded;
+      case 'Experience':
+        return Icons.timeline_rounded;
+      case 'Projects':
+        return Icons.code_rounded;
+      case 'Certifications':
+        return Icons.verified_rounded;
+      case 'Resume':
+        return Icons.description_rounded;
+      case 'Contact':
+        return Icons.mark_email_read_rounded;
+      default:
+        return Icons.circle_outlined;
+    }
+  }
+
+  Color _getNavColor(String item) {
+    switch (item) {
+      case 'Home':
+        return AppColors.primary;
+      case 'About':
+        return AppColors.secondary;
+      case 'Skills':
+        return AppColors.accent;
+      case 'Experience':
+        return AppColors.accentPurple;
+      case 'Projects':
+        return AppColors.primary;
+      case 'Certifications':
+        return AppColors.accent;
+      case 'Resume':
+        return const Color(0xFFEF4444);
+      case 'Contact':
+        return AppColors.secondary;
+      default:
+        return AppColors.primary;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeController = ThemeController.to;
@@ -21,7 +67,7 @@ class MobileDrawer extends StatelessWidget {
       backgroundColor: isDark ? AppColors.darkBg : AppColors.lightBg,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -29,36 +75,65 @@ class MobileDrawer extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Center(
-                          child: Text(
-                            AppStrings.initials,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            gradient: AppColors.primaryGradient,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary.withAlpha(80),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: const Center(
+                            child: Text(
+                              AppStrings.initials,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        AppStrings.name,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                AppStrings.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                ),
+                              ),
+                              Text(
+                                AppStrings.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -67,43 +142,83 @@ class MobileDrawer extends StatelessWidget {
                 ],
               ),
               Divider(
-                height: 30,
+                height: 24,
                 color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
               ),
 
               // Nav Items
               Expanded(
-                child: ListView(
-                  children: AppStrings.navItems.map((item) {
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                      title: Text(
-                        item,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                child: Obx(() {
+                  final activeSection = portfolioController.activeSection.value;
+
+                  return ListView(
+                    children: AppStrings.navItems.map((item) {
+                      final isSelected = activeSection.toLowerCase() == item.toLowerCase();
+                      final color = _getNavColor(item);
+                      final icon = _getNavIcon(item);
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2.5),
+                        child: Material(
+                          color: isSelected
+                              ? color.withAlpha(isDark ? 30 : 15)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              portfolioController.scrollToSection(item);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: isSelected
+                                    ? Border.all(color: color.withAlpha(60))
+                                    : null,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    icon,
+                                    size: 18,
+                                    color: isSelected ? color : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Text(
+                                      item,
+                                      style: TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                        color: isSelected
+                                            ? color
+                                            : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 12,
+                                    color: isSelected ? color : (isDark ? AppColors.textMutedDark : AppColors.textMutedLight),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      trailing: Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 14,
-                        color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
-                      ),
-                      onTap: () {
-                        Navigator.of(context).pop();
-                        portfolioController.scrollToSection(item);
-                      },
-                    );
-                  }).toList(),
-                ),
+                      );
+                    }).toList(),
+                  );
+                }),
               ),
 
-              // Theme Switcher & Resume
+              // Theme Switcher
               Obx(() {
                 final dark = themeController.isDarkMode;
                 return Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : Colors.white,
                     borderRadius: BorderRadius.circular(12),
@@ -114,12 +229,28 @@ class MobileDrawer extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        dark ? "Dark Theme" : "Light Theme",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Icon(
+                              dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                              size: 18,
+                              color: dark ? AppColors.accentOrange : AppColors.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                dark ? "Dark Theme" : "Light Theme",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       Switch(
@@ -132,20 +263,21 @@ class MobileDrawer extends StatelessWidget {
                 );
               }),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
 
               // Resume CTA
               GradientButton(
                 text: "View & Download Resume",
                 icon: Icons.picture_as_pdf_rounded,
                 width: double.infinity,
+                height: 44,
                 onPressed: () {
                   Navigator.of(context).pop();
                   ResumeModal.show(context);
                 },
               ),
 
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
               // Social Links
               Row(
@@ -154,19 +286,29 @@ class MobileDrawer extends StatelessWidget {
                   SocialIconButton(
                     icon: Icons.work_rounded,
                     tooltip: "LinkedIn",
+                    size: 34,
                     onPressed: () => UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   SocialIconButton(
                     icon: Icons.code_rounded,
                     tooltip: "GitHub",
+                    size: 34,
                     onPressed: () => UrlHelper.launchCustomUrl(AppStrings.githubUrl),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 10),
                   SocialIconButton(
                     icon: Icons.email_rounded,
                     tooltip: "Email",
+                    size: 34,
                     onPressed: () => UrlHelper.sendEmail(toEmail: AppStrings.email),
+                  ),
+                  const SizedBox(width: 10),
+                  SocialIconButton(
+                    icon: Icons.phone_rounded,
+                    tooltip: "Call",
+                    size: 34,
+                    onPressed: () => UrlHelper.makePhoneCall(AppStrings.phone),
                   ),
                 ],
               ),
@@ -177,3 +319,4 @@ class MobileDrawer extends StatelessWidget {
     );
   }
 }
+

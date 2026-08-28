@@ -17,14 +17,21 @@ class HeroSection extends StatelessWidget {
     final isMobile = ResponsiveLayout.isMobile(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final portfolioController = PortfolioController.to;
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    final avatarSize = isDesktop
+        ? 370.0
+        : (isMobile
+            ? (screenWidth * 0.60).clamp(200.0, 260.0)
+            : 320.0);
 
     return Container(
       constraints: BoxConstraints(
-        minHeight: isDesktop ? 700 : 560,
+        minHeight: isDesktop ? 700 : (isMobile ? 500 : 560),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 36,
-        vertical: isMobile ? 36 : 54,
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 24 : 54,
       ),
       child: Center(
         child: Container(
@@ -40,18 +47,18 @@ class HeroSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 48),
                     // Right Column: Animated Avatar with Fahad's Photo
-                    const Expanded(
+                    Expanded(
                       flex: 5,
                       child: Center(
-                        child: HeroAvatar(size: 370),
+                        child: HeroAvatar(size: avatarSize),
                       ),
                     ),
                   ],
                 )
               : Column(
                   children: [
-                    HeroAvatar(size: isMobile ? 270 : 330),
-                    const SizedBox(height: 36),
+                    HeroAvatar(size: avatarSize),
+                    SizedBox(height: isMobile ? 24 : 36),
                     _buildHeroContent(context, isDark, isMobile, portfolioController),
                   ],
                 ),
@@ -72,7 +79,10 @@ class HeroSection extends StatelessWidget {
       children: [
         // Greeting & Role Badge
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 12 : 16,
+            vertical: isMobile ? 6 : 8,
+          ),
           decoration: BoxDecoration(
             color: isDark ? AppColors.primary.withAlpha(35) : const Color(0xFFEEF2FF),
             borderRadius: BorderRadius.circular(30),
@@ -86,24 +96,27 @@ class HeroSection extends StatelessWidget {
             children: [
               Icon(
                 Icons.waving_hand_rounded,
-                size: 14,
+                size: isMobile ? 13 : 14,
                 color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
               ),
               const SizedBox(width: 8),
-              Text(
-                "SOFTWARE ENGINEER  •  FLUTTER DEVELOPER",
-                style: TextStyle(
-                  color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
+              Flexible(
+                child: Text(
+                  "SOFTWARE ENGINEER  •  FLUTTER DEVELOPER",
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                    fontSize: isMobile ? 10.5 : 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: isMobile ? 0.8 : 1.2,
+                  ),
                 ),
               ),
             ],
           ),
         ),
 
-        const SizedBox(height: 18),
+        SizedBox(height: isMobile ? 14 : 18),
 
         // Big Name Header
         ShaderMask(
@@ -121,16 +134,16 @@ class HeroSection extends StatelessWidget {
             AppStrings.name,
             textAlign: isMobile ? TextAlign.center : TextAlign.start,
             style: TextStyle(
-              fontSize: isMobile ? 40 : 60,
+              fontSize: isMobile ? 36 : 60,
               fontWeight: FontWeight.w900,
-              letterSpacing: -1.5,
-              height: 1.08,
+              letterSpacing: isMobile ? -1.0 : -1.5,
+              height: 1.1,
               color: Colors.white,
             ),
           ),
         ),
 
-        const SizedBox(height: 12),
+        SizedBox(height: isMobile ? 8 : 12),
 
         // Prominent High-Visibility Title: Software Engineer & Flutter Developer
         ShaderMask(
@@ -139,7 +152,7 @@ class HeroSection extends StatelessWidget {
             "Software Engineer & Flutter Developer",
             textAlign: isMobile ? TextAlign.center : TextAlign.start,
             style: TextStyle(
-              fontSize: isMobile ? 22 : 30,
+              fontSize: isMobile ? 19 : 30,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
               height: 1.2,
@@ -148,85 +161,118 @@ class HeroSection extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 14),
+        SizedBox(height: isMobile ? 10 : 14),
 
         // Dynamic Typewriter Subtitle
-        Row(
-          mainAxisAlignment:
-              isMobile ? MainAxisAlignment.center : MainAxisAlignment.start,
-          children: [
-            Text(
-              "Specialized in ",
-              style: TextStyle(
-                fontSize: isMobile ? 16 : 20,
-                fontWeight: FontWeight.w600,
-                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+        if (isMobile)
+          Column(
+            children: [
+              Text(
+                "Specialized in",
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                ),
               ),
-            ),
-            Flexible(
-              child: ShaderMask(
+              const SizedBox(height: 4),
+              ShaderMask(
                 shaderCallback: (bounds) =>
                     AppColors.cyanEmeraldGradient.createShader(bounds),
-                child: TypewriterText(
-                  texts: const [
+                child: const TypewriterText(
+                  texts: [
                     "Cross-Platform Mobile Apps",
                     "Firebase Cloud Integration",
-                    "60fps Fluid UI/UX Architecture",
+                    "Clean Software Architecture",
                     "GetX State Management",
                     "Full-Cycle App Delivery",
                   ],
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: isMobile ? 16 : 20,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                "Specialized in ",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                ),
+              ),
+              Flexible(
+                child: ShaderMask(
+                  shaderCallback: (bounds) =>
+                      AppColors.cyanEmeraldGradient.createShader(bounds),
+                  child: const TypewriterText(
+                    texts: [
+                      "Cross-Platform Mobile Apps",
+                      "Firebase Cloud Integration",
+                      "Clean Software Architecture",
+                      "GetX State Management",
+                      "Full-Cycle App Delivery",
+                    ],
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
 
-        const SizedBox(height: 18),
+        SizedBox(height: isMobile ? 14 : 18),
 
         // Hero Summary Pitch
         Text(
           AppStrings.heroSummary,
           textAlign: isMobile ? TextAlign.center : TextAlign.start,
           style: TextStyle(
-            fontSize: isMobile ? 14.5 : 16,
+            fontSize: isMobile ? 13.5 : 16,
             color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
-            height: 1.6,
+            height: 1.55,
           ),
         ),
 
-        const SizedBox(height: 30),
+        SizedBox(height: isMobile ? 22 : 30),
 
         // CTAs: "Download Resume" & "View Projects"
         Wrap(
-          spacing: 16,
-          runSpacing: 14,
+          spacing: isMobile ? 10 : 16,
+          runSpacing: isMobile ? 10 : 14,
           alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
           children: [
             GradientButton(
               text: "Download Resume",
               icon: Icons.file_download_rounded,
-              height: 48,
+              height: isMobile ? 44 : 48,
               onPressed: () => UrlHelper.downloadResume(),
             ),
             GlassOutlineButton(
               text: "View Projects",
               icon: Icons.arrow_forward_rounded,
-              height: 48,
+              height: isMobile ? 44 : 48,
               onPressed: () => portfolioController.scrollToSection('Projects'),
             ),
           ],
         ),
 
-        const SizedBox(height: 26),
+        SizedBox(height: isMobile ? 18 : 26),
 
         // Location & Quick Contact Badges
         Wrap(
-          spacing: 16,
+          spacing: isMobile ? 12 : 16,
           runSpacing: 8,
           alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
           children: [
@@ -234,16 +280,19 @@ class HeroSection extends StatelessWidget {
               icon: Icons.location_on_rounded,
               label: AppStrings.location,
               isDark: isDark,
+              isMobile: isMobile,
             ),
             _buildBadge(
               icon: Icons.email_rounded,
               label: AppStrings.email,
               isDark: isDark,
+              isMobile: isMobile,
             ),
             _buildBadge(
               icon: Icons.phone_rounded,
               label: AppStrings.phone,
               isDark: isDark,
+              isMobile: isMobile,
             ),
           ],
         ),
@@ -255,25 +304,40 @@ class HeroSection extends StatelessWidget {
     required IconData icon,
     required String label,
     required bool isDark,
+    required bool isMobile,
   }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          icon,
-          size: 14,
-          color: AppColors.secondary,
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 10 : 12,
+        vertical: isMobile ? 4 : 6,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard.withAlpha(160) : Colors.white.withAlpha(200),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
         ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
-            fontWeight: FontWeight.w500,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: isMobile ? 12 : 14,
+            color: AppColors.secondary,
           ),
-        ),
-      ],
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: isMobile ? 11.5 : 12.5,
+              color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
+

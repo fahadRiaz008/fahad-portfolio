@@ -18,8 +18,8 @@ class ExperienceSection extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 36,
-        vertical: 48,
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 32 : 48,
       ),
       child: Center(
         child: Container(
@@ -71,15 +71,15 @@ class _ExperienceTimelineNode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
+      padding: EdgeInsets.only(bottom: isMobile ? 16 : 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Node Indicator Circle
           Container(
             margin: const EdgeInsets.only(top: 4),
-            width: 44,
-            height: 44,
+            width: isMobile ? 32 : 44,
+            height: isMobile ? 32 : 44,
             decoration: BoxDecoration(
               color: exp.accentColor.withAlpha(isDark ? 40 : 25),
               shape: BoxShape.circle,
@@ -93,95 +93,138 @@ class _ExperienceTimelineNode extends StatelessWidget {
               ],
             ),
             child: Center(
-              child: Icon(exp.icon, size: 20, color: exp.accentColor),
+              child: Icon(exp.icon, size: isMobile ? 15 : 20, color: exp.accentColor),
             ),
           ),
-          const SizedBox(width: 18),
+          SizedBox(width: isMobile ? 12 : 18),
 
           // Experience Card Content
           Expanded(
             child: TiltCard(
               child: GlassContainer(
-                padding: EdgeInsets.all(isMobile ? 18 : 26),
+                padding: EdgeInsets.all(isMobile ? 14 : 26),
                 borderRadius: 18,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Header Row: Role + Type Badge + Duration
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
+                    // Header: Role + Type Badge + Duration
+                    if (isMobile)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Wrap(
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: 8,
-                                runSpacing: 6,
-                                children: [
-                                  Text(
-                                    exp.role,
-                                    style: TextStyle(
-                                      fontSize: isMobile ? 16.5 : 20,
-                                      fontWeight: FontWeight.w800,
-                                      color: isDark
-                                          ? AppColors.textPrimaryDark
-                                          : AppColors.textPrimaryLight,
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  exp.role,
+                                  style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: isDark
+                                        ? AppColors.textPrimaryDark
+                                        : AppColors.textPrimaryLight,
                                   ),
-                                  _buildTypeBadge(exp.typeBadge, exp.accentColor, isDark),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                "${exp.company} • ${exp.period} • ${exp.location}",
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: exp.accentColor,
                                 ),
                               ),
+                              _buildTypeBadge(exp.typeBadge, exp.accentColor, isDark),
                             ],
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                          const SizedBox(height: 4),
+                          Text(
+                            "${exp.company} • ${exp.period}",
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: exp.accentColor,
                             ),
                           ),
-                          child: Text(
-                            exp.duration,
+                          const SizedBox(height: 2),
+                          Text(
+                            "${exp.location} • ${exp.duration}",
                             style: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                              color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      )
+                    else
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Wrap(
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: [
+                                    Text(
+                                      exp.role,
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w800,
+                                        color: isDark
+                                            ? AppColors.textPrimaryDark
+                                            : AppColors.textPrimaryLight,
+                                      ),
+                                    ),
+                                    _buildTypeBadge(exp.typeBadge, exp.accentColor, isDark),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  "${exp.company} • ${exp.period} • ${exp.location}",
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: exp.accentColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                              ),
+                            ),
+                            child: Text(
+                              exp.duration,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
 
-                    const SizedBox(height: 16),
+                    SizedBox(height: isMobile ? 12 : 16),
                     const Divider(height: 1, thickness: 1, color: AppColors.darkBorder),
-                    const SizedBox(height: 14),
+                    SizedBox(height: isMobile ? 10 : 14),
 
                     // Bullet Points
                     ...exp.achievements.map(
                       (point) => Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: EdgeInsets.only(bottom: isMobile ? 8 : 10),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.only(top: 5, right: 10),
+                              padding: const EdgeInsets.only(top: 4, right: 8),
                               child: Icon(
                                 Icons.arrow_right_alt_rounded,
-                                size: 16,
+                                size: isMobile ? 14 : 16,
                                 color: exp.accentColor,
                               ),
                             ),
@@ -189,8 +232,8 @@ class _ExperienceTimelineNode extends StatelessWidget {
                               child: Text(
                                 point,
                                 style: TextStyle(
-                                  fontSize: 13.5,
-                                  height: 1.55,
+                                  fontSize: isMobile ? 12.5 : 13.5,
+                                  height: 1.5,
                                   color: isDark
                                       ? AppColors.textSecondaryDark
                                       : AppColors.textSecondaryLight,
@@ -202,44 +245,45 @@ class _ExperienceTimelineNode extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 14),
+                    SizedBox(height: isMobile ? 10 : 14),
 
-                    // Skills Gained Tag Row
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                    // Skills Gained Tag Row / Column
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Skills Gained: ",
+                          "Skills Gained:",
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: isMobile ? 11 : 12,
                             fontWeight: FontWeight.w700,
                             color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: exp.tags.map((tag) {
-                              return Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
-                                decoration: BoxDecoration(
-                                  color: exp.accentColor.withAlpha(isDark ? 25 : 15),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(color: exp.accentColor.withAlpha(60)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: exp.tags.map((tag) {
+                            return Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: isMobile ? 7 : 9,
+                                vertical: isMobile ? 2.5 : 3.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: exp.accentColor.withAlpha(isDark ? 25 : 15),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: exp.accentColor.withAlpha(60)),
+                              ),
+                              child: Text(
+                                tag,
+                                style: TextStyle(
+                                  fontSize: isMobile ? 10.5 : 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: exp.accentColor,
                                 ),
-                                child: Text(
-                                  tag,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: exp.accentColor,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
+                              ),
+                            );
+                          }).toList(),
                         ),
                       ],
                     ),
@@ -255,7 +299,7 @@ class _ExperienceTimelineNode extends StatelessWidget {
 
   Widget _buildTypeBadge(String badge, Color color, bool isDark) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
       decoration: BoxDecoration(
         color: color.withAlpha(isDark ? 35 : 20),
         borderRadius: BorderRadius.circular(20),
@@ -264,7 +308,7 @@ class _ExperienceTimelineNode extends StatelessWidget {
       child: Text(
         badge,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: 10.5,
           fontWeight: FontWeight.w700,
           color: color,
           letterSpacing: 0.3,
@@ -273,3 +317,4 @@ class _ExperienceTimelineNode extends StatelessWidget {
     );
   }
 }
+

@@ -40,8 +40,8 @@ class _CertificationsSectionState extends State<CertificationsSection>
 
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 20 : 36,
-        vertical: 48,
+        horizontal: isMobile ? 16 : 36,
+        vertical: isMobile ? 32 : 48,
       ),
       child: Center(
         child: Container(
@@ -58,7 +58,7 @@ class _CertificationsSectionState extends State<CertificationsSection>
 
               TiltCard(
                 child: GlassContainer(
-                  padding: EdgeInsets.all(isMobile ? 20 : 32),
+                  padding: EdgeInsets.all(isMobile ? 16 : 32),
                   borderRadius: 20,
                   child: Stack(
                     children: [
@@ -99,10 +99,10 @@ class _CertificationsSectionState extends State<CertificationsSection>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(16),
+                                padding: EdgeInsets.all(isMobile ? 12 : 16),
                                 decoration: BoxDecoration(
                                   gradient: AppColors.cyanEmeraldGradient,
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(14),
                                   boxShadow: [
                                     BoxShadow(
                                       color: AppColors.accent.withAlpha(100),
@@ -111,25 +111,26 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                     ),
                                   ],
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.verified_rounded,
                                   color: Colors.white,
-                                  size: 28,
+                                  size: isMobile ? 22 : 28,
                                 ),
                               ),
-                              const SizedBox(width: 18),
+                              SizedBox(width: isMobile ? 12 : 18),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Expanded(
                                           child: Text(
                                             cert.title,
                                             style: TextStyle(
-                                              fontSize: isMobile ? 18 : 22,
+                                              fontSize: isMobile ? 16 : 22,
                                               fontWeight: FontWeight.w800,
                                               color: isDark
                                                   ? AppColors.textPrimaryDark
@@ -137,9 +138,12 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                             ),
                                           ),
                                         ),
+                                        const SizedBox(width: 8),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 4),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: isMobile ? 8 : 10,
+                                            vertical: isMobile ? 3 : 4,
+                                          ),
                                           decoration: BoxDecoration(
                                             color: AppColors.accent.withAlpha(isDark ? 35 : 20),
                                             borderRadius: BorderRadius.circular(8),
@@ -148,8 +152,8 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                           ),
                                           child: Text(
                                             cert.year,
-                                            style: const TextStyle(
-                                              fontSize: 12,
+                                            style: TextStyle(
+                                              fontSize: isMobile ? 11 : 12,
                                               fontWeight: FontWeight.w700,
                                               color: AppColors.accent,
                                             ),
@@ -160,8 +164,8 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                     const SizedBox(height: 4),
                                     Text(
                                       cert.issuer,
-                                      style: const TextStyle(
-                                        fontSize: 14,
+                                      style: TextStyle(
+                                        fontSize: isMobile ? 12.5 : 14,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.accent,
                                       ),
@@ -172,44 +176,46 @@ class _CertificationsSectionState extends State<CertificationsSection>
                             ],
                           ),
 
-                          const SizedBox(height: 20),
+                          SizedBox(height: isMobile ? 14 : 20),
                           const Divider(
                               height: 1, thickness: 1, color: AppColors.darkBorder),
-                          const SizedBox(height: 18),
+                          SizedBox(height: isMobile ? 12 : 18),
 
                           // Description
                           Text(
                             cert.description,
                             style: TextStyle(
-                              fontSize: isMobile ? 13.5 : 15,
-                              height: 1.65,
+                              fontSize: isMobile ? 13 : 15,
+                              height: 1.6,
                               color: isDark
                                   ? AppColors.textSecondaryDark
                                   : AppColors.textSecondaryLight,
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          SizedBox(height: isMobile ? 14 : 20),
 
                           // Curriculum & Key Topics Covered
-                          const Text(
+                          Text(
                             "KEY CURRICULUM MODULES COVERED",
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: isMobile ? 10.5 : 11.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 1.2,
                               color: AppColors.primaryLight,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          SizedBox(height: isMobile ? 8 : 12),
 
                           Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                            spacing: 6,
+                            runSpacing: 6,
                             children: cert.topics.map((topic) {
                               return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 6),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: isMobile ? 9 : 12,
+                                  vertical: isMobile ? 4 : 6,
+                                ),
                                 decoration: BoxDecoration(
                                   color: isDark ? AppColors.darkCard : AppColors.lightCard,
                                   borderRadius: BorderRadius.circular(8),
@@ -224,14 +230,14 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                   children: [
                                     const Icon(
                                       Icons.check_circle_outline,
-                                      size: 14,
+                                      size: 13,
                                       color: AppColors.accent,
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 5),
                                     Text(
                                       topic,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: isMobile ? 11 : 12,
                                         fontWeight: FontWeight.w500,
                                         color: isDark
                                             ? AppColors.textPrimaryDark
@@ -256,3 +262,4 @@ class _CertificationsSectionState extends State<CertificationsSection>
     );
   }
 }
+
