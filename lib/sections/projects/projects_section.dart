@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../controllers/portfolio_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
@@ -23,7 +24,7 @@ class ProjectsSection extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final portfolioController = PortfolioController.to;
 
-    final categories = ["All", "Flutter & Firebase", "Mobile", "Web"];
+    final categories = ["All", "Full-Stack", "Mobile", "Web"];
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -39,13 +40,14 @@ class ProjectsSection extends StatelessWidget {
                 badge: "Featured Projects",
                 title: "Software & Mobile Engineering Showcase",
                 subtitle:
-                    "Explore real-world Flutter mobile applications, Firebase cloud architectures, and web systems built with measurable impact.",
+                    "Explore live Flutter systems and mobile applications — Supabase and Firebase backends, deployed on the web and Android, built with measurable impact.",
                 icon: Icons.code_rounded,
               ),
 
               // Filter Chips
               Obx(() {
-                final currentFilter = portfolioController.selectedProjectCategory.value;
+                final currentFilter =
+                    portfolioController.selectedProjectCategory.value;
 
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -58,7 +60,8 @@ class ProjectsSection extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: ChoiceChip(
                           selected: isSelected,
-                          onSelected: (_) => portfolioController.setProjectCategory(cat),
+                          onSelected: (_) =>
+                              portfolioController.setProjectCategory(cat),
                           showCheckmark: false,
                           label: Text(
                             cat,
@@ -68,18 +71,22 @@ class ProjectsSection extends StatelessWidget {
                               color: isSelected
                                   ? Colors.white
                                   : (isDark
-                                      ? AppColors.textSecondaryDark
-                                      : AppColors.textSecondaryLight),
+                                        ? AppColors.textSecondaryDark
+                                        : AppColors.textSecondaryLight),
                             ),
                           ),
                           selectedColor: AppColors.primary,
-                          backgroundColor: isDark ? AppColors.darkCard : AppColors.lightCard,
+                          backgroundColor: isDark
+                              ? AppColors.darkCard
+                              : AppColors.lightCard,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                             side: BorderSide(
                               color: isSelected
                                   ? AppColors.primary
-                                  : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                                  : (isDark
+                                        ? AppColors.darkBorder
+                                        : AppColors.lightBorder),
                             ),
                           ),
                         ),
@@ -93,20 +100,26 @@ class ProjectsSection extends StatelessWidget {
 
               // Project Cards Grid
               Obx(() {
-                final filter = portfolioController.selectedProjectCategory.value;
+                final filter =
+                    portfolioController.selectedProjectCategory.value;
                 final allProjects = PortfolioData.projects;
 
                 final filteredProjects = allProjects.where((p) {
                   if (filter == "All") return true;
-                  if (filter == "Flutter & Firebase") {
+                  if (filter == "Full-Stack") {
                     return p.techStack.contains("Flutter") &&
-                        p.techStack.any((t) => t.contains("Firebase"));
+                        p.techStack.any(
+                          (t) =>
+                              t.contains("Firebase") || t.contains("Supabase"),
+                        );
                   }
                   if (filter == "Mobile") {
                     return p.techStack.contains("Flutter");
                   }
                   if (filter == "Web") {
-                    return p.techStack.contains("HTML5") || p.techStack.contains("go_router");
+                    return p.liveUrl != null ||
+                        p.techStack.contains("HTML5") ||
+                        p.techStack.contains("go_router");
                   }
                   return true;
                 }).toList();
@@ -116,7 +129,9 @@ class ProjectsSection extends StatelessWidget {
                     int crossAxisCount = isDesktop ? 3 : (isTablet ? 2 : 1);
                     double spacing = isMobile ? 14 : 20;
                     double itemWidth =
-                        (constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount;
+                        (constraints.maxWidth -
+                            (spacing * (crossAxisCount - 1))) /
+                        crossAxisCount;
 
                     return Wrap(
                       spacing: spacing,
@@ -128,7 +143,8 @@ class ProjectsSection extends StatelessWidget {
                             project: project,
                             isDark: isDark,
                             isMobile: isMobile,
-                            onTap: () => ProjectDetailModal.show(context, project),
+                            onTap: () =>
+                                ProjectDetailModal.show(context, project),
                           ),
                         );
                       }).toList(),
@@ -168,6 +184,17 @@ class _ProjectCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            // Gradient accent bar
+            Container(
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [project.accentColor, AppColors.secondary],
+                ),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -177,11 +204,18 @@ class _ProjectCard extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3.5,
+                        ),
                         decoration: BoxDecoration(
-                          color: project.accentColor.withAlpha(isDark ? 30 : 15),
+                          color: project.accentColor.withAlpha(
+                            isDark ? 30 : 15,
+                          ),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: project.accentColor.withAlpha(80)),
+                          border: Border.all(
+                            color: project.accentColor.withAlpha(80),
+                          ),
                         ),
                         child: Text(
                           project.category.toUpperCase(),
@@ -196,17 +230,63 @@ class _ProjectCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (project.liveUrl != null) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 3.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent.withAlpha(isDark ? 40 : 25),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.accent.withAlpha(120),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Text(
+                              "LIVE",
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     IconButton(
-                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         Icons.code_rounded,
                         size: 18,
-                        color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                        color: isDark
+                            ? AppColors.textSecondaryDark
+                            : AppColors.textSecondaryLight,
                       ),
                       tooltip: "View GitHub Source",
                       onPressed: () {
-                        UrlHelper.launchCustomUrl(project.githubUrl ?? AppStrings.githubUrl);
+                        UrlHelper.launchCustomUrl(
+                          project.githubUrl ?? AppStrings.githubUrl,
+                        );
                       },
                     ),
                   ],
@@ -237,7 +317,9 @@ class _ProjectCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: isMobile ? 15.5 : 16.5,
                           fontWeight: FontWeight.w800,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : AppColors.textPrimaryLight,
                         ),
                       ),
                     ),
@@ -253,7 +335,9 @@ class _ProjectCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: isMobile ? 12 : 12.5,
-                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                    color: isDark
+                        ? AppColors.textSecondaryDark
+                        : AppColors.textSecondaryLight,
                     height: 1.4,
                   ),
                 ),
@@ -263,12 +347,19 @@ class _ProjectCard extends StatelessWidget {
                 // Quantified Impact Metric Highlights
                 if (project.metrics.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                      color: isDark
+                          ? const Color(0xFF0F172A)
+                          : const Color(0xFFF8FAFC),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.lightBorder,
                       ),
                     ),
                     child: Row(
@@ -293,7 +384,9 @@ class _ProjectCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: isMobile ? 10 : 10.5,
-                                  color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                                  color: isDark
+                                      ? AppColors.textMutedDark
+                                      : AppColors.textMutedLight,
                                 ),
                               ),
                             ],
@@ -316,10 +409,14 @@ class _ProjectCard extends StatelessWidget {
                         vertical: isMobile ? 2.5 : 3,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkCard : const Color(0xFFF1F5F9),
+                        color: isDark
+                            ? AppColors.darkCard
+                            : const Color(0xFFF1F5F9),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : AppColors.lightBorder,
                         ),
                       ),
                       child: Text(
@@ -327,7 +424,9 @@ class _ProjectCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: isMobile ? 10.5 : 11,
                           fontWeight: FontWeight.w500,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : AppColors.textPrimaryLight,
                         ),
                       ),
                     );
@@ -338,23 +437,67 @@ class _ProjectCard extends StatelessWidget {
 
             SizedBox(height: isMobile ? 12 : 16),
 
-            // Bottom trigger
+            // Bottom trigger + live demo
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  "View Details",
-                  style: TextStyle(
-                    fontSize: isMobile ? 11.5 : 12,
-                    fontWeight: FontWeight.w700,
-                    color: project.accentColor,
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          "View Details",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: isMobile ? 11.5 : 12,
+                            fontWeight: FontWeight.w700,
+                            color: project.accentColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 15,
+                        color: project.accentColor,
+                      ),
+                    ],
                   ),
                 ),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 15,
-                  color: project.accentColor,
-                ),
+                if (project.liveUrl != null)
+                  TextButton.icon(
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(project.liveUrl!),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      backgroundColor: AppColors.accent.withAlpha(
+                        isDark ? 35 : 22,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    icon: const Icon(
+                      Icons.open_in_new_rounded,
+                      size: 13,
+                      color: AppColors.accent,
+                    ),
+                    label: const Text(
+                      "Live Demo",
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.accent,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ],
@@ -363,4 +506,3 @@ class _ProjectCard extends StatelessWidget {
     );
   }
 }
-

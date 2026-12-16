@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../models/portfolio_models.dart';
 import 'app_colors.dart';
 
@@ -7,14 +8,6 @@ class PortfolioData {
 
   // Animated Impact Counter Stats
   static const List<StatItem> stats = [
-    StatItem(
-      count: 15,
-      suffix: "+",
-      label: "Real-World Projects",
-      sublabel: "Cross-platform Flutter & Web apps",
-      icon: Icons.layers_rounded,
-      color: AppColors.primary,
-    ),
     StatItem(
       count: 3,
       suffix: " Mos",
@@ -49,8 +42,7 @@ class PortfolioData {
       institution: "University of Gujrat, Hafiz Hayat Campus",
       period: "2022 – 2026",
       gradeOrCgpa: "CGPA 3.38 / 4.00",
-      description:
-          "Specialized in Mobile Application Architecture, Object-Oriented Software Engineering, Database Systems, and Distributed Computing. Led the Hostel Mess Management System FYP.",
+      description: "Specialized in Mobile Application Architecture, Object-Oriented Software Engineering, Database Systems, and Distributed Computing. Led the Hostel Mess Management System FYP.",
       icon: Icons.school_rounded,
       color: AppColors.primary,
     ),
@@ -59,8 +51,7 @@ class PortfolioData {
       institution: "Gift College, Hafizabad",
       period: "2020 – 2022",
       gradeOrCgpa: "Pre-Engineering",
-      description:
-          "Built solid foundation in Mathematics, Physics, Analytical Reasoning, and Algorithmic Problem Solving.",
+      description: "Built solid foundation in Mathematics, Physics, Analytical Reasoning, and Algorithmic Problem Solving.",
       icon: Icons.menu_book_rounded,
       color: AppColors.secondary,
     ),
@@ -69,8 +60,7 @@ class PortfolioData {
       institution: "Govt High School #1, Hafizabad",
       period: "2018 – 2020",
       gradeOrCgpa: "Science",
-      description:
-          "Core coursework in Computer Science, Mathematics, and Physics with distinction.",
+      description: "Core coursework in Computer Science, Mathematics, and Physics with distinction.",
       icon: Icons.account_balance_rounded,
       color: AppColors.accent,
     ),
@@ -90,12 +80,7 @@ class PortfolioData {
         "Practiced Dart fundamentals and collaborated with the team on real-world Agile development tasks.",
         "Gained exposure to real-world sprint cycles, code reviews, and team-based Git workflows.",
       ],
-      tags: [
-        "Flutter",
-        "Firebase",
-        "Agile",
-        "Team Collaboration",
-      ],
+      tags: ["Flutter", "Firebase", "Agile", "Team Collaboration"],
       accentColor: AppColors.primary,
       icon: Icons.work_rounded,
     ),
@@ -129,17 +114,11 @@ class PortfolioData {
       location: "Remote / Self-Directed",
       typeBadge: "Self-Driven",
       achievements: [
-        "Designed and shipped multiple personal Flutter apps (ChatFlow, Quiz App, Portfolio App) end-to-end without supervision — from concept to working build.",
+        "Designed, shipped and deployed live Flutter systems end-to-end — Phintech school LMS (web + Android, Supabase backend) and an Inventory Management System — alongside ChatFlow, Quiz App and this portfolio.",
         "Practiced state management (GetX), local persistence (Hive), and clean navigation architecture (go_router) outside of formal coursework.",
         "Demonstrates initiative, self-learning ability, and consistent hands-on practice beyond the classroom.",
       ],
-      tags: [
-        "Self-Learning",
-        "GetX",
-        "Hive",
-        "go_router",
-        "UI/UX",
-      ],
+      tags: ["Self-Learning", "GetX", "Hive", "go_router", "UI/UX"],
       accentColor: AppColors.accentPurple,
       icon: Icons.auto_awesome_rounded,
     ),
@@ -154,12 +133,7 @@ class PortfolioData {
         "Completed a structured, government-certified training program covering Flutter UI, state management, Firebase integration, and app deployment.",
         "Reinforces formal, verified skill-building alongside practical project work.",
       ],
-      tags: [
-        "Flutter UI",
-        "State Management",
-        "App Deployment",
-        "Firebase",
-      ],
+      tags: ["Flutter UI", "State Management", "App Deployment", "Firebase"],
       accentColor: AppColors.accent,
       icon: Icons.verified_rounded,
     ),
@@ -172,13 +146,54 @@ class PortfolioData {
       icon: Icons.phone_android_rounded,
       color: AppColors.primary,
       skills: [
-        SkillItem(name: "Flutter", proficiency: 0.95, isCore: true, color: Color(0xFF02569B)),
-        SkillItem(name: "Dart", proficiency: 0.92, isCore: true, color: Color(0xFF0175C2)),
-        SkillItem(name: "GetX State Management", proficiency: 0.90, isCore: true, color: Color(0xFF8B5CF6)),
-        SkillItem(name: "Firebase Auth", proficiency: 0.88, isCore: true, color: Color(0xFFFFCA28)),
-        SkillItem(name: "Firebase Realtime DB", proficiency: 0.88, isCore: true, color: Color(0xFFFFA000)),
-        SkillItem(name: "REST APIs & JSON", proficiency: 0.85, isCore: false, color: AppColors.secondary),
-        SkillItem(name: "Responsive UI/UX", proficiency: 0.90, isCore: true, color: AppColors.accent),
+        SkillItem(
+          name: "Flutter",
+          proficiency: 0.95,
+          isCore: true,
+          color: Color(0xFF02569B),
+        ),
+        SkillItem(
+          name: "Dart",
+          proficiency: 0.92,
+          isCore: true,
+          color: Color(0xFF0175C2),
+        ),
+        SkillItem(
+          name: "GetX State Management",
+          proficiency: 0.90,
+          isCore: true,
+          color: Color(0xFF8B5CF6),
+        ),
+        SkillItem(
+          name: "Firebase Auth",
+          proficiency: 0.88,
+          isCore: true,
+          color: Color(0xFFFFCA28),
+        ),
+        SkillItem(
+          name: "Firebase Realtime DB",
+          proficiency: 0.88,
+          isCore: true,
+          color: Color(0xFFFFA000),
+        ),
+        SkillItem(
+          name: "Supabase (Postgres, Auth, RLS)",
+          proficiency: 0.88,
+          isCore: true,
+          color: Color(0xFF3ECF8E),
+        ),
+        SkillItem(
+          name: "REST APIs & JSON",
+          proficiency: 0.85,
+          isCore: false,
+          color: AppColors.secondary,
+        ),
+        SkillItem(
+          name: "Responsive UI/UX",
+          proficiency: 0.90,
+          isCore: true,
+          color: AppColors.accent,
+        ),
       ],
     ),
     SkillCategory(
@@ -186,12 +201,38 @@ class PortfolioData {
       icon: Icons.laptop_chromebook_rounded,
       color: AppColors.secondary,
       skills: [
-        SkillItem(name: "OOP (Object-Oriented)", proficiency: 0.92, isCore: true, color: AppColors.primaryLight),
-        SkillItem(name: "Data Structures & Algos", proficiency: 0.85, isCore: true, color: AppColors.secondary),
-        SkillItem(name: "DBMS & SQL", proficiency: 0.82, color: AppColors.accent),
-        SkillItem(name: "Operating Systems", proficiency: 0.80, color: AppColors.accentOrange),
-        SkillItem(name: "HTML5 & CSS3", proficiency: 0.88, color: Color(0xFFE44D26)),
-        SkillItem(name: "JavaScript (ES6+)", proficiency: 0.80, color: Color(0xFFF7DF1E)),
+        SkillItem(
+          name: "OOP (Object-Oriented)",
+          proficiency: 0.92,
+          isCore: true,
+          color: AppColors.primaryLight,
+        ),
+        SkillItem(
+          name: "Data Structures & Algos",
+          proficiency: 0.85,
+          isCore: true,
+          color: AppColors.secondary,
+        ),
+        SkillItem(
+          name: "DBMS & SQL",
+          proficiency: 0.82,
+          color: AppColors.accent,
+        ),
+        SkillItem(
+          name: "Operating Systems",
+          proficiency: 0.80,
+          color: AppColors.accentOrange,
+        ),
+        SkillItem(
+          name: "HTML5 & CSS3",
+          proficiency: 0.88,
+          color: Color(0xFFE44D26),
+        ),
+        SkillItem(
+          name: "JavaScript (ES6+)",
+          proficiency: 0.80,
+          color: Color(0xFFF7DF1E),
+        ),
       ],
     ),
     SkillCategory(
@@ -199,7 +240,12 @@ class PortfolioData {
       icon: Icons.code_rounded,
       color: AppColors.accentPurple,
       skills: [
-        SkillItem(name: "Dart", proficiency: 0.95, isCore: true, color: Color(0xFF0175C2)),
+        SkillItem(
+          name: "Dart",
+          proficiency: 0.95,
+          isCore: true,
+          color: Color(0xFF0175C2),
+        ),
         SkillItem(name: "C++", proficiency: 0.82, color: Color(0xFF00599C)),
         SkillItem(name: "Java", proficiency: 0.80, color: Color(0xFFED8B00)),
         SkillItem(name: "SQL", proficiency: 0.82, color: Color(0xFF336791)),
@@ -210,23 +256,103 @@ class PortfolioData {
       icon: Icons.construction_rounded,
       color: AppColors.accent,
       skills: [
-        SkillItem(name: "Git & GitHub", proficiency: 0.90, color: Color(0xFFF05032)),
-        SkillItem(name: "VS Code & Android Studio", proficiency: 0.92, color: Color(0xFF007ACC)),
-        SkillItem(name: "Postman API Testing", proficiency: 0.85, color: Color(0xFFFF6C37)),
-        SkillItem(name: "MS Office Suite", proficiency: 0.90, color: Color(0xFFD83B01)),
-        SkillItem(name: "Chrome DevTools", proficiency: 0.85, color: AppColors.secondary),
+        SkillItem(
+          name: "Git & GitHub",
+          proficiency: 0.90,
+          color: Color(0xFFF05032),
+        ),
+        SkillItem(
+          name: "VS Code & Android Studio",
+          proficiency: 0.92,
+          color: Color(0xFF007ACC),
+        ),
+        SkillItem(
+          name: "Postman API Testing",
+          proficiency: 0.85,
+          color: Color(0xFFFF6C37),
+        ),
+        SkillItem(
+          name: "MS Office Suite",
+          proficiency: 0.90,
+          color: Color(0xFFD83B01),
+        ),
+        SkillItem(
+          name: "Chrome DevTools",
+          proficiency: 0.85,
+          color: AppColors.secondary,
+        ),
       ],
     ),
   ];
 
-  // 7 Projects Showcase
+  // Projects Showcase — live systems first
   static const List<ProjectItem> projects = [
+    ProjectItem(
+      id: "phintech",
+      title: "Phintech — School Management System",
+      subtitle: "Complete school LMS with Admin, Teacher & Student dashboards, live on web and Android.",
+      category: "Full-Stack Flutter & Supabase",
+      techStack: [
+        "Flutter",
+        "Dart",
+        "GetX",
+        "Supabase",
+        "Postgres RLS",
+        "Firebase Hosting",
+      ],
+      highlights: [
+        "Built a complete school management system with three role-based dashboards — Admin, Teacher and Student — with secure accounts created only by the school admin.",
+        "Admin manages classes, teacher assignment, student admissions, events & exams, a reports centre and an analytics overview.",
+        "Fees module with class-wise fee structure, monthly bill generation, downloadable PDF bills, collection analytics and a defaulters report.",
+        "Teachers mark attendance, assign homework and publish results; students track homework, timetable, attendance, results and fee bills.",
+        "Animated, responsive UI — full multi-column web layout, compact mobile UI, dark mode, in-app notifications and a daily Hadith card. Auto-deploys on every push.",
+      ],
+      metrics: {
+        "Dashboards": "3 Roles",
+        "Status": "Live",
+        "Platforms": "Web & Android",
+        "Backend": "Supabase",
+      },
+      icon: Icons.school_rounded,
+      accentColor: AppColors.secondary,
+      liveUrl: "https://phintech-school-lms.web.app",
+      githubUrl: "https://github.com/fahadRiaz008/phintech",
+    ),
+    ProjectItem(
+      id: "inventory-management",
+      title: "Inventory Management System",
+      subtitle: "Aurora Glass stock & purchase-order system for small businesses, live on the web.",
+      category: "Flutter Web Management System",
+      techStack: ["Flutter", "Dart", "GetX", "Supabase-ready", "GitHub Pages"],
+      highlights: [
+        "Designed a detailed inventory system with its own signature \u201cAurora Glass\u201d animated identity — glass panels, aurora gradients and smooth micro-animations throughout.",
+        "Product and stock management with an analytics dashboard showing stock value, low-stock alerts and movement insights.",
+        "Purchase Orders pipeline (Ordered \u2192 On the way \u2192 Received) where stock increases automatically when an order is received.",
+        "Runs in demo mode with seed data, with ready-to-run Supabase SQL and row-level security policies included in the repo.",
+      ],
+      metrics: {
+        "Status": "Live",
+        "Pipeline": "Purchase Orders",
+        "Design": "Aurora Glass",
+        "Platform": "Flutter Web",
+      },
+      icon: Icons.inventory_2_rounded,
+      accentColor: AppColors.accent,
+      liveUrl: "https://fahadriaz008.github.io/inventory-management-system/",
+      githubUrl: "https://github.com/fahadRiaz008/inventory-management-system",
+    ),
     ProjectItem(
       id: "hostel-mess",
       title: "Hostel Mess Management System",
       subtitle: "Final Year Project (FYP) — University of Gujrat",
       category: "Full-Stack Flutter & Firebase",
-      techStack: ["Flutter", "Dart", "Firebase Auth", "Firebase Realtime DB", "GetX"],
+      techStack: [
+        "Flutter",
+        "Dart",
+        "Firebase Auth",
+        "Firebase Realtime DB",
+        "GetX",
+      ],
       highlights: [
         "Engineered cross-platform mobile system for a university hostel catering to 200+ students.",
         "Replaced manual paper roll-calls with QR/One-tap digital attendance, slashing roll-call time by 89% (from 45 mins to < 5 mins).",
@@ -248,7 +374,13 @@ class PortfolioData {
       title: "ChatFlow — Real-Time Messenger",
       subtitle: "Instant 1-on-1 Messaging & Presence Application",
       category: "Mobile Application",
-      techStack: ["Flutter", "Dart", "Firebase Auth", "Firebase Realtime DB", "GetX"],
+      techStack: [
+        "Flutter",
+        "Dart",
+        "Firebase Auth",
+        "Firebase Realtime DB",
+        "GetX",
+      ],
       highlights: [
         "Developed instant real-time chat application with millisecond delivery receipts and live online/last-seen presence indicators.",
         "Implemented robust Firebase Authentication with secure encrypted sessions and user profile synchronization.",
@@ -267,9 +399,16 @@ class PortfolioData {
     ProjectItem(
       id: "quiz-app",
       title: "Flutter Quiz Challenge App",
-      subtitle: "Interactive Multi-Category Quiz with Local Offline Persistence",
+      subtitle:
+          "Interactive Multi-Category Quiz with Local Offline Persistence",
       category: "Mobile Application",
-      techStack: ["Flutter", "Dart", "Hive DB", "State Management", "Animations"],
+      techStack: [
+        "Flutter",
+        "Dart",
+        "Hive DB",
+        "State Management",
+        "Animations",
+      ],
       highlights: [
         "Created an engaging multi-category quiz app featuring dynamic countdown timers, score calculation, and progress bars.",
         "Integrated Hive fast NoSQL local storage to persist quiz history, user high scores, and offline stats.",
@@ -304,7 +443,8 @@ class PortfolioData {
       },
       icon: Icons.devices_rounded,
       accentColor: AppColors.accentPurple,
-      githubUrl: "https://github.com/fahadriaz008",
+      liveUrl: "https://fahadriaz008.github.io/fahad-portfolio/",
+      githubUrl: "https://github.com/fahadRiaz008/fahad-portfolio",
     ),
     ProjectItem(
       id: "ecommerce-web",
@@ -327,50 +467,6 @@ class PortfolioData {
       accentColor: AppColors.accentPink,
       githubUrl: "https://github.com/fahadriaz008",
     ),
-    ProjectItem(
-      id: "project-placeholder-6",
-      title: "Cloud Commerce / Booking App",
-      subtitle: "Firebase-Powered Cloud Mobile Architecture",
-      category: "Upcoming / Featured Project",
-      techStack: ["Flutter", "Firebase Cloud Firestore", "Stripe API", "GetX", "Cloud Functions"],
-      highlights: [
-        "Advanced cloud-backed commerce and appointment scheduling application.",
-        "Features automated push notifications, order tracking timeline, and secure payment processing.",
-        "Production-ready modular MVVM codebase with full test coverage and automated CI/CD pipelines.",
-      ],
-      metrics: {
-        "Status": "Coming Soon",
-        "Cloud": "Firestore",
-        "Payments": "Stripe Ready",
-        "Architecture": "Clean MVVM",
-      },
-      isPlaceholder: true,
-      icon: Icons.cloud_done_rounded,
-      accentColor: AppColors.secondaryLight,
-      githubUrl: "https://github.com/fahadriaz008",
-    ),
-    ProjectItem(
-      id: "project-placeholder-7",
-      title: "Open Source Flutter UI Kit / Challenge",
-      subtitle: "Custom UI Components & Micro-Animation Library",
-      category: "Open Source & UI/UX",
-      techStack: ["Flutter", "Dart", "CustomPainter", "flutter_animate", "Rive"],
-      highlights: [
-        "Curated collection of 15+ modern Flutter UI components, interactive charts, and gesture-driven animations.",
-        "Designed for developer productivity with clean zero-dependency Dart packages and complete documentation.",
-        "Published with live web interactive demo playground and open-source GitHub repository.",
-      ],
-      metrics: {
-        "Status": "In Development",
-        "Components": "15+ Widgets",
-        "Target FPS": "60 FPS",
-        "License": "MIT Open Source",
-      },
-      isPlaceholder: true,
-      icon: Icons.view_in_ar_rounded,
-      accentColor: AppColors.accent,
-      githubUrl: "https://github.com/fahadriaz008",
-    ),
   ];
 
   // Certification Details
@@ -378,8 +474,7 @@ class PortfolioData {
     title: "Flutter Development Certificate",
     issuer: "Punjab Skill Development Initiative (PSDI)",
     year: "2024",
-    description:
-        "Government-accredited intensive certification program covering advanced Flutter architecture, state management patterns (GetX / Provider), Firebase cloud integration, REST API consumption, asynchronous programming, and mobile app store deployment best practices.",
+    description: "Government-accredited intensive certification program covering advanced Flutter architecture, state management patterns (GetX / Provider), Firebase cloud integration, REST API consumption, asynchronous programming, and mobile app store deployment best practices.",
     topics: [
       "Flutter UI Architecture & Custom Widgets",
       "GetX State Management & Dependency Injection",

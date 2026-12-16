@@ -6,8 +6,9 @@ class AppStrings {
   static const String initials = "FR";
   static const String title = "Flutter Developer | Software Engineer";
   static const String heroGreeting = "Hello, World! I am";
-  static const String heroSubtitles = "Flutter Developer,Software Engineer,Mobile App Architect,Firebase Specialist,Cross-Platform Engineer";
-  
+  static const String heroSubtitles =
+      "Flutter Developer,Software Engineer,Mobile App Architect,Supabase & Firebase Specialist,Cross-Platform Engineer";
+
   static const String location = "Hafizabad, Punjab, Pakistan";
   static const String phone = "+92 319 4432153";
   static const String email = "fahadriaz952@gmail.com";
@@ -19,10 +20,10 @@ class AppStrings {
 
   // Positioning & Taglines
   static const String heroSummary =
-      "Building high-performance mobile & web applications with Flutter and modern cloud architectures. Crafting scalable cross-platform software with clean code and robust engineering.";
+      "Building high-performance mobile & web applications with Flutter, Supabase and Firebase — including live management systems like Phintech, a complete school LMS. Crafting scalable cross-platform software with clean code and robust engineering.";
 
   static const String aboutSummary =
-      "Software Engineering graduate (CGPA 3.38/4.0, University of Gujrat) with hands-on experience in Flutter mobile development and Firebase integration. Certified Flutter developer skilled in building cross-platform mobile applications end-to-end — from UI design to backend integration and deployment.";
+      "Software Engineering graduate (CGPA 3.38/4.0, University of Gujrat) with hands-on experience in Flutter development, Supabase and Firebase backends. Certified Flutter developer who builds and deploys complete cross-platform systems end-to-end — from UI design and database security to live web hosting and Android releases.";
 
   static const String footerTagline =
       "Software Engineer specializing in Flutter Development — building fast, reliable, cross-platform apps.";

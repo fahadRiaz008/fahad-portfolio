@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/responsive_layout.dart';
@@ -10,10 +11,7 @@ import '../../widgets/common/glass_container.dart';
 class ProjectDetailModal extends StatelessWidget {
   final ProjectItem project;
 
-  const ProjectDetailModal({
-    super.key,
-    required this.project,
-  });
+  const ProjectDetailModal({super.key, required this.project});
 
   static void show(BuildContext context, ProjectItem project) {
     final isMobile = ResponsiveLayout.isMobile(context);
@@ -60,9 +58,15 @@ class ProjectDetailModal extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: project.accentColor.withAlpha(isDark ? 35 : 20),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: project.accentColor.withAlpha(80)),
+                      border: Border.all(
+                        color: project.accentColor.withAlpha(80),
+                      ),
                     ),
-                    child: Icon(project.icon, color: project.accentColor, size: isMobile ? 18 : 22),
+                    child: Icon(
+                      project.icon,
+                      color: project.accentColor,
+                      size: isMobile ? 18 : 22,
+                    ),
                   ),
                   SizedBox(width: isMobile ? 10 : 14),
                   Expanded(
@@ -74,7 +78,9 @@ class ProjectDetailModal extends StatelessWidget {
                           style: TextStyle(
                             fontSize: isMobile ? 16 : 18,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight,
                           ),
                         ),
                         Text(
@@ -94,7 +100,9 @@ class ProjectDetailModal extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: Icon(
                       Icons.close,
-                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                      color: isDark
+                          ? AppColors.textSecondaryDark
+                          : AppColors.textSecondaryLight,
                     ),
                   ),
                 ],
@@ -120,7 +128,9 @@ class ProjectDetailModal extends StatelessWidget {
                             fontSize: isMobile ? 10.5 : 11.5,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
-                            color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                            color: isDark
+                                ? AppColors.primaryLight
+                                : AppColors.primaryDark,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -134,10 +144,14 @@ class ProjectDetailModal extends StatelessWidget {
                                 vertical: isMobile ? 8 : 10,
                               ),
                               decoration: BoxDecoration(
-                                color: project.accentColor.withAlpha(isDark ? 25 : 20),
+                                color: project.accentColor.withAlpha(
+                                  isDark ? 25 : 20,
+                                ),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: project.accentColor.withAlpha(isDark ? 60 : 90),
+                                  color: project.accentColor.withAlpha(
+                                    isDark ? 60 : 90,
+                                  ),
                                   width: 1.2,
                                 ),
                               ),
@@ -157,7 +171,9 @@ class ProjectDetailModal extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: isMobile ? 10 : 11,
                                       fontWeight: FontWeight.w500,
-                                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                                      color: isDark
+                                          ? AppColors.textSecondaryDark
+                                          : AppColors.textSecondaryLight,
                                     ),
                                   ),
                                 ],
@@ -175,7 +191,9 @@ class ProjectDetailModal extends StatelessWidget {
                           fontSize: isMobile ? 10.5 : 11.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.2,
-                          color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                          color: isDark
+                              ? AppColors.primaryLight
+                              : AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -186,8 +204,15 @@ class ProjectDetailModal extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(top: 4, right: 8),
-                                child: Icon(Icons.check_circle_outline, size: 14, color: project.accentColor),
+                                padding: const EdgeInsets.only(
+                                  top: 4,
+                                  right: 8,
+                                ),
+                                child: Icon(
+                                  Icons.check_circle_outline,
+                                  size: 14,
+                                  color: project.accentColor,
+                                ),
                               ),
                               Expanded(
                                 child: Text(
@@ -195,7 +220,9 @@ class ProjectDetailModal extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: isMobile ? 12.5 : 13.5,
                                     height: 1.5,
-                                    color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                                    color: isDark
+                                        ? AppColors.textSecondaryDark
+                                        : AppColors.textSecondaryLight,
                                   ),
                                 ),
                               ),
@@ -213,7 +240,9 @@ class ProjectDetailModal extends StatelessWidget {
                           fontSize: isMobile ? 10.5 : 11.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.2,
-                          color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                          color: isDark
+                              ? AppColors.primaryLight
+                              : AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -227,10 +256,14 @@ class ProjectDetailModal extends StatelessWidget {
                               vertical: isMobile ? 4 : 6,
                             ),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkCard : const Color(0xFFF1F5F9),
+                              color: isDark
+                                  ? AppColors.darkCard
+                                  : const Color(0xFFF1F5F9),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                                color: isDark
+                                    ? AppColors.darkBorder
+                                    : AppColors.lightBorder,
                               ),
                             ),
                             child: Text(
@@ -238,7 +271,9 @@ class ProjectDetailModal extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: isMobile ? 11 : 12,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : AppColors.textPrimaryLight,
                               ),
                             ),
                           );
@@ -268,13 +303,24 @@ class ProjectDetailModal extends StatelessWidget {
                     height: isMobile ? 40 : 44,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
+                  if (project.liveUrl != null)
+                    GradientButton(
+                      text: "Live Demo",
+                      icon: Icons.open_in_new_rounded,
+                      height: isMobile ? 40 : 44,
+                      onPressed: () {
+                        UrlHelper.launchCustomUrl(project.liveUrl!);
+                      },
+                    ),
                   if (project.githubUrl != null)
                     GradientButton(
                       text: "View on GitHub",
                       icon: Icons.code_rounded,
                       height: isMobile ? 40 : 44,
                       onPressed: () {
-                        UrlHelper.launchCustomUrl(project.githubUrl ?? AppStrings.githubUrl);
+                        UrlHelper.launchCustomUrl(
+                          project.githubUrl ?? AppStrings.githubUrl,
+                        );
                       },
                     ),
                 ],
@@ -286,4 +332,3 @@ class ProjectDetailModal extends StatelessWidget {
     );
   }
 }
-

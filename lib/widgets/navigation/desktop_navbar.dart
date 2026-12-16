@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../../controllers/portfolio_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
@@ -21,10 +22,12 @@ class DesktopNavbar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return GlassContainer(
-          borderRadius: 18,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          backgroundColor: isDark ? const Color(0xCC0E1626) : const Color(0xF8FFFFFF),
+          borderRadius: 24,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          backgroundColor: isDark
+              ? const Color(0xCC0E1626)
+              : const Color(0xF8FFFFFF),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -72,17 +75,26 @@ class DesktopNavbar extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                              color: isDark
+                                  ? AppColors.textPrimaryDark
+                                  : AppColors.textPrimaryLight,
                             ),
                           ),
-                          const Text(
-                            "Software Engineer",
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondary,
-                              letterSpacing: 0.5,
-                            ),
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _PulseDot(),
+                              SizedBox(width: 5),
+                              Text(
+                                "Available for work",
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.accent,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -120,14 +132,16 @@ class DesktopNavbar extends StatelessWidget {
                     icon: Icons.work_rounded,
                     tooltip: "LinkedIn Profile",
                     size: 34,
-                    onPressed: () => UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
                   ),
                   const SizedBox(width: 6),
                   SocialIconButton(
                     icon: Icons.code_rounded,
                     tooltip: "GitHub Repository",
                     size: 34,
-                    onPressed: () => UrlHelper.launchCustomUrl(AppStrings.githubUrl),
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(AppStrings.githubUrl),
                   ),
                   const SizedBox(width: 6),
 
@@ -135,22 +149,35 @@ class DesktopNavbar extends StatelessWidget {
                   Obx(() {
                     final dark = themeController.isDarkMode;
                     return Tooltip(
-                      message: dark ? "Switch to Light Mode" : "Switch to Dark Mode",
+                      message: dark
+                          ? "Switch to Light Mode"
+                          : "Switch to Dark Mode",
                       child: IconButton(
                         iconSize: 20,
-                        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                        constraints: const BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
                         padding: EdgeInsets.zero,
                         onPressed: themeController.toggleTheme,
                         icon: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 300),
-                          transitionBuilder: (child, anim) => RotationTransition(
-                            turns: anim,
-                            child: FadeTransition(opacity: anim, child: child),
-                          ),
+                          transitionBuilder: (child, anim) =>
+                              RotationTransition(
+                                turns: anim,
+                                child: FadeTransition(
+                                  opacity: anim,
+                                  child: child,
+                                ),
+                              ),
                           child: Icon(
-                            dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                            dark
+                                ? Icons.light_mode_rounded
+                                : Icons.dark_mode_rounded,
                             key: ValueKey<bool>(dark),
-                            color: dark ? AppColors.accentOrange : AppColors.primary,
+                            color: dark
+                                ? AppColors.accentOrange
+                                : AppColors.primary,
                           ),
                         ),
                       ),
@@ -180,10 +207,7 @@ class _NavLink extends StatefulWidget {
   final String title;
   final VoidCallback onTap;
 
-  const _NavLink({
-    required this.title,
-    required this.onTap,
-  });
+  const _NavLink({required this.title, required this.onTap});
 
   @override
   State<_NavLink> createState() => _NavLinkState();
@@ -198,7 +222,8 @@ class _NavLinkState extends State<_NavLink> {
     final portfolioController = PortfolioController.to;
 
     return Obx(() {
-      final isActive = portfolioController.activeSection.value.toLowerCase() ==
+      final isActive =
+          portfolioController.activeSection.value.toLowerCase() ==
           widget.title.toLowerCase();
 
       return MouseRegion(
@@ -207,8 +232,20 @@ class _NavLinkState extends State<_NavLink> {
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: widget.onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? AppColors.primary.withAlpha(isDark ? 55 : 28)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isActive
+                    ? AppColors.primary.withAlpha(isDark ? 130 : 90)
+                    : Colors.transparent,
+              ),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -216,10 +253,16 @@ class _NavLinkState extends State<_NavLink> {
                   widget.title,
                   style: TextStyle(
                     fontSize: 13,
-                    fontWeight: (isActive || _isHovered) ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: (isActive || _isHovered)
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                     color: (isActive || _isHovered)
-                        ? (isDark ? AppColors.primaryLight : AppColors.primaryDark)
-                        : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
+                        ? (isDark
+                              ? AppColors.primaryLight
+                              : AppColors.primaryDark)
+                        : (isDark
+                              ? AppColors.textSecondaryDark
+                              : AppColors.textSecondaryLight),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -228,7 +271,9 @@ class _NavLinkState extends State<_NavLink> {
                   height: 2.5,
                   width: (isActive || _isHovered) ? 18 : 0,
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                    color: isDark
+                        ? AppColors.primaryLight
+                        : AppColors.primaryDark,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -238,5 +283,52 @@ class _NavLinkState extends State<_NavLink> {
         ),
       );
     });
+  }
+}
+
+/// Small pulsing green dot signalling availability for work.
+class _PulseDot extends StatefulWidget {
+  const _PulseDot();
+
+  @override
+  State<_PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<_PulseDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final t = _controller.value;
+        return Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.accent,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.accent.withAlpha((90 + 90 * t).round()),
+                blurRadius: 4 + 5 * t,
+                spreadRadius: 1 + 2 * t,
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }

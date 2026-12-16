@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../controllers/portfolio_controller.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
@@ -21,9 +23,7 @@ class HeroSection extends StatelessWidget {
 
     final avatarSize = isDesktop
         ? 370.0
-        : (isMobile
-            ? (screenWidth * 0.60).clamp(200.0, 260.0)
-            : 320.0);
+        : (isMobile ? (screenWidth * 0.60).clamp(200.0, 260.0) : 320.0);
 
     return Container(
       constraints: BoxConstraints(
@@ -33,36 +33,91 @@ class HeroSection extends StatelessWidget {
         horizontal: isMobile ? 16 : 36,
         vertical: isMobile ? 24 : 54,
       ),
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: isDesktop
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // Left Column: Text & CTAs
-                    Expanded(
-                      flex: 6,
-                      child: _buildHeroContent(context, isDark, isMobile, portfolioController),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Soft aurora glow behind the hero (Dribbble-style spatial lighting)
+          Positioned(
+            top: -120,
+            left: -80,
+            child: _GlowBlob(
+              color: AppColors.primary,
+              size: isMobile ? 260 : 420,
+            ),
+          ),
+          Positioned(
+            bottom: -140,
+            right: -60,
+            child: _GlowBlob(
+              color: AppColors.secondary,
+              size: isMobile ? 240 : 380,
+            ),
+          ),
+          Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 1200),
+              child: isDesktop
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        // Left Column: Text & CTAs
+                        Expanded(
+                          flex: 6,
+                          child:
+                              _buildHeroContent(
+                                    context,
+                                    isDark,
+                                    isMobile,
+                                    portfolioController,
+                                  )
+                                  .animate()
+                                  .fadeIn(duration: 600.ms)
+                                  .slideY(
+                                    begin: 0.06,
+                                    end: 0,
+                                    duration: 600.ms,
+                                    curve: Curves.easeOut,
+                                  ),
+                        ),
+                        const SizedBox(width: 48),
+                        // Right Column: Animated Avatar with Fahad's Photo
+                        Expanded(
+                          flex: 5,
+                          child: Center(child: HeroAvatar(size: avatarSize))
+                              .animate()
+                              .fadeIn(duration: 700.ms, delay: 150.ms)
+                              .scale(
+                                begin: const Offset(0.94, 0.94),
+                                end: const Offset(1, 1),
+                                duration: 700.ms,
+                                curve: Curves.easeOut,
+                              ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        HeroAvatar(size: avatarSize)
+                            .animate()
+                            .fadeIn(duration: 600.ms)
+                            .scale(
+                              begin: const Offset(0.94, 0.94),
+                              end: const Offset(1, 1),
+                              duration: 600.ms,
+                              curve: Curves.easeOut,
+                            ),
+                        SizedBox(height: isMobile ? 24 : 36),
+                        _buildHeroContent(
+                          context,
+                          isDark,
+                          isMobile,
+                          portfolioController,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 48),
-                    // Right Column: Animated Avatar with Fahad's Photo
-                    Expanded(
-                      flex: 5,
-                      child: Center(
-                        child: HeroAvatar(size: avatarSize),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    HeroAvatar(size: avatarSize),
-                    SizedBox(height: isMobile ? 24 : 36),
-                    _buildHeroContent(context, isDark, isMobile, portfolioController),
-                  ],
-                ),
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -74,8 +129,9 @@ class HeroSection extends StatelessWidget {
     PortfolioController portfolioController,
   ) {
     return Column(
-      crossAxisAlignment:
-          isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: isMobile
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         // Greeting & Role Badge
         Container(
@@ -84,10 +140,14 @@ class HeroSection extends StatelessWidget {
             vertical: isMobile ? 6 : 8,
           ),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.primary.withAlpha(35) : const Color(0xFFEEF2FF),
+            color: isDark
+                ? AppColors.primary.withAlpha(35)
+                : const Color(0xFFEEF2FF),
             borderRadius: BorderRadius.circular(30),
             border: Border.all(
-              color: isDark ? AppColors.primary.withAlpha(80) : const Color(0xFFC7D2FE),
+              color: isDark
+                  ? AppColors.primary.withAlpha(80)
+                  : const Color(0xFFC7D2FE),
               width: 1.2,
             ),
           ),
@@ -105,7 +165,9 @@ class HeroSection extends StatelessWidget {
                   "SOFTWARE ENGINEER  •  FLUTTER DEVELOPER",
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                    color: isDark
+                        ? AppColors.primaryLight
+                        : AppColors.primaryDark,
                     fontSize: isMobile ? 10.5 : 12,
                     fontWeight: FontWeight.w800,
                     letterSpacing: isMobile ? 0.8 : 1.2,
@@ -120,16 +182,21 @@ class HeroSection extends StatelessWidget {
 
         // Big Name Header
         ShaderMask(
-          shaderCallback: (bounds) => (isDark
-                  ? const LinearGradient(
-                      colors: [Colors.white, Color(0xFFE2E8F0), Color(0xFF94A3B8)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    )
-                  : const LinearGradient(
-                      colors: [Color(0xFF0F172A), Color(0xFF334155)],
-                    ))
-              .createShader(bounds),
+          shaderCallback: (bounds) =>
+              (isDark
+                      ? const LinearGradient(
+                          colors: [
+                            Colors.white,
+                            Color(0xFFE2E8F0),
+                            Color(0xFF94A3B8),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        )
+                      : const LinearGradient(
+                          colors: [Color(0xFF0F172A), Color(0xFF334155)],
+                        ))
+                  .createShader(bounds),
           child: Text(
             AppStrings.name,
             textAlign: isMobile ? TextAlign.center : TextAlign.start,
@@ -147,7 +214,8 @@ class HeroSection extends StatelessWidget {
 
         // Prominent High-Visibility Title: Software Engineer & Flutter Developer
         ShaderMask(
-          shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
+          shaderCallback: (bounds) =>
+              AppColors.primaryGradient.createShader(bounds),
           child: Text(
             "Software Engineer & Flutter Developer",
             textAlign: isMobile ? TextAlign.center : TextAlign.start,
@@ -172,7 +240,9 @@ class HeroSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
                 ),
               ),
               const SizedBox(height: 4),
@@ -182,8 +252,8 @@ class HeroSection extends StatelessWidget {
                 child: const TypewriterText(
                   texts: [
                     "Cross-Platform Mobile Apps",
-                    "Firebase Cloud Integration",
-                    "Clean Software Architecture",
+                    "Supabase Backend & Security",
+                    "School & Inventory Systems",
                     "GetX State Management",
                     "Full-Cycle App Delivery",
                   ],
@@ -206,7 +276,9 @@ class HeroSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
                 ),
               ),
               Flexible(
@@ -216,8 +288,8 @@ class HeroSection extends StatelessWidget {
                   child: const TypewriterText(
                     texts: [
                       "Cross-Platform Mobile Apps",
-                      "Firebase Cloud Integration",
-                      "Clean Software Architecture",
+                      "Supabase Backend & Security",
+                      "School & Inventory Systems",
                       "GetX State Management",
                       "Full-Cycle App Delivery",
                     ],
@@ -240,7 +312,9 @@ class HeroSection extends StatelessWidget {
           textAlign: isMobile ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             fontSize: isMobile ? 13.5 : 16,
-            color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+            color: isDark
+                ? AppColors.textSecondaryDark
+                : AppColors.textSecondaryLight,
             height: 1.55,
           ),
         ),
@@ -296,6 +370,23 @@ class HeroSection extends StatelessWidget {
             ),
           ],
         ),
+
+        SizedBox(height: isMobile ? 16 : 22),
+
+        // Core stack chips
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
+          children: const [
+            _TechChip(label: "Flutter"),
+            _TechChip(label: "Dart"),
+            _TechChip(label: "Supabase"),
+            _TechChip(label: "Firebase"),
+            _TechChip(label: "GetX"),
+            _TechChip(label: "REST APIs"),
+          ],
+        ),
       ],
     );
   }
@@ -312,7 +403,9 @@ class HeroSection extends StatelessWidget {
         vertical: isMobile ? 4 : 6,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard.withAlpha(160) : Colors.white.withAlpha(200),
+        color: isDark
+            ? AppColors.darkCard.withAlpha(160)
+            : Colors.white.withAlpha(200),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -321,17 +414,15 @@ class HeroSection extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: isMobile ? 12 : 14,
-            color: AppColors.secondary,
-          ),
+          Icon(icon, size: isMobile ? 12 : 14, color: AppColors.secondary),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               fontSize: isMobile ? 11.5 : 12.5,
-              color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+              color: isDark
+                  ? AppColors.textMutedDark
+                  : AppColors.textMutedLight,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -341,3 +432,60 @@ class HeroSection extends StatelessWidget {
   }
 }
 
+/// Soft radial aurora glow used behind the hero.
+class _GlowBlob extends StatelessWidget {
+  final Color color;
+  final double size;
+  const _GlowBlob({required this.color, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color.withAlpha(isDark ? 70 : 45), color.withAlpha(0)],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Small gradient-bordered chip naming a core technology.
+class _TechChip extends StatelessWidget {
+  final String label;
+  const _TechChip({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.primary.withAlpha(isDark ? 45 : 22),
+            AppColors.secondary.withAlpha(isDark ? 45 : 22),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.primary.withAlpha(isDark ? 110 : 70),
+        ),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: isDark ? AppColors.textPrimaryDark : AppColors.primaryDark,
+        ),
+      ),
+    );
+  }
+}

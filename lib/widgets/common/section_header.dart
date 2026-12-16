@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/responsive_layout.dart';
 
@@ -24,17 +25,22 @@ class SectionHeader extends StatelessWidget {
     final isMobile = ResponsiveLayout.isMobile(context);
 
     return Column(
-      crossAxisAlignment:
-          isCentered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: isCentered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         // Badge
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.primary.withAlpha(35) : const Color(0xFFEEF2FF),
+            color: isDark
+                ? AppColors.primary.withAlpha(35)
+                : const Color(0xFFEEF2FF),
             borderRadius: BorderRadius.circular(30),
             border: Border.all(
-              color: isDark ? AppColors.primary.withAlpha(80) : const Color(0xFFC7D2FE),
+              color: isDark
+                  ? AppColors.primary.withAlpha(80)
+                  : const Color(0xFFC7D2FE),
               width: 1.2,
             ),
           ),
@@ -45,14 +51,18 @@ class SectionHeader extends StatelessWidget {
                 Icon(
                   icon,
                   size: 13,
-                  color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                  color: isDark
+                      ? AppColors.primaryLight
+                      : AppColors.primaryDark,
                 ),
                 const SizedBox(width: 6),
               ],
               Text(
                 badge.toUpperCase(),
                 style: TextStyle(
-                  color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                  color: isDark
+                      ? AppColors.primaryLight
+                      : AppColors.primaryDark,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.4,
@@ -65,12 +75,13 @@ class SectionHeader extends StatelessWidget {
 
         // Gradient Title
         ShaderMask(
-          shaderCallback: (bounds) => (isDark
-                  ? AppColors.primaryGradient
-                  : const LinearGradient(
-                      colors: [Color(0xFF312E81), Color(0xFF0369A1)],
-                    ))
-              .createShader(bounds),
+          shaderCallback: (bounds) =>
+              (isDark
+                      ? AppColors.primaryGradient
+                      : const LinearGradient(
+                          colors: [Color(0xFF312E81), Color(0xFF0369A1)],
+                        ))
+                  .createShader(bounds),
           child: Text(
             title,
             textAlign: isCentered ? TextAlign.center : TextAlign.start,
@@ -80,6 +91,18 @@ class SectionHeader extends StatelessWidget {
               letterSpacing: -0.5,
               color: Colors.white,
             ),
+          ),
+        ),
+
+        const SizedBox(height: 14),
+
+        // Gradient underline accent
+        Container(
+          width: 72,
+          height: 4,
+          decoration: BoxDecoration(
+            gradient: AppColors.primaryGradient,
+            borderRadius: BorderRadius.circular(4),
           ),
         ),
 

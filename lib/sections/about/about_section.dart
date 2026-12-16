@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/portfolio_data.dart';
@@ -31,8 +32,7 @@ class AboutSection extends StatelessWidget {
               const SectionHeader(
                 badge: "About Me",
                 title: "Crafting High-Performance Mobile Experiences",
-                subtitle:
-                    "Dedicated Software Engineering graduate bridging modern UI engineering with scalable backend cloud systems.",
+                subtitle: "Dedicated Software Engineering graduate bridging modern UI engineering with scalable backend cloud systems.",
                 icon: Icons.person_rounded,
               ),
 
@@ -67,7 +67,9 @@ class AboutSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: isMobile ? 17 : 22,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                              color: isDark
+                                  ? AppColors.textPrimaryDark
+                                  : AppColors.textPrimaryLight,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -76,7 +78,9 @@ class AboutSection extends StatelessWidget {
                             style: TextStyle(
                               fontSize: isMobile ? 13.5 : 16,
                               height: 1.65,
-                              color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                              color: isDark
+                                  ? AppColors.textSecondaryDark
+                                  : AppColors.textSecondaryLight,
                             ),
                           ),
                         ],
@@ -88,7 +92,7 @@ class AboutSection extends StatelessWidget {
 
               SizedBox(height: isMobile ? 24 : 36),
 
-              // Animated Impact Stats Grid (4 Cards - 2x2 on Mobile!)
+              // Animated Impact Stats Grid (3 Cards)
               _buildStatsGrid(context, isMobile, isDesktop, isDark),
 
               SizedBox(height: isMobile ? 36 : 48),
@@ -112,9 +116,13 @@ class AboutSection extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        int crossAxisCount = isDesktop ? 4 : (constraints.maxWidth < 320 ? 1 : 2);
+        int crossAxisCount = isDesktop
+            ? 3
+            : (constraints.maxWidth < 560 ? 1 : 3);
         double spacing = isMobile ? 12 : 16;
-        double itemWidth = (constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount;
+        double itemWidth =
+            (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+            crossAxisCount;
 
         return Wrap(
           spacing: spacing,
@@ -143,7 +151,11 @@ class AboutSection extends StatelessWidget {
                               color: stat.color.withAlpha(isDark ? 35 : 20),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: Icon(stat.icon, color: stat.color, size: isMobile ? 17 : 20),
+                            child: Icon(
+                              stat.icon,
+                              color: stat.color,
+                              size: isMobile ? 17 : 20,
+                            ),
                           ),
                           Container(
                             width: 7,
@@ -176,7 +188,9 @@ class AboutSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: isMobile ? 13.5 : 15,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : AppColors.textPrimaryLight,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -186,7 +200,9 @@ class AboutSection extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: isMobile ? 11.5 : 12.5,
-                          color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                          color: isDark
+                              ? AppColors.textMutedDark
+                              : AppColors.textMutedLight,
                         ),
                       ),
                     ],
@@ -210,7 +226,11 @@ class AboutSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.school_rounded, size: 22, color: AppColors.primaryLight),
+            const Icon(
+              Icons.school_rounded,
+              size: 22,
+              color: AppColors.primaryLight,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -218,7 +238,9 @@ class AboutSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: isMobile ? 18 : 24,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                  color: isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimaryLight,
                 ),
               ),
             ),
@@ -273,7 +295,11 @@ class _EducationTimelineRow extends StatelessWidget {
               border: Border.all(color: item.color, width: 2),
             ),
             child: Center(
-              child: Icon(item.icon, size: isMobile ? 14 : 16, color: item.color),
+              child: Icon(
+                item.icon,
+                size: isMobile ? 14 : 16,
+                color: item.color,
+              ),
             ),
           ),
           SizedBox(width: isMobile ? 12 : 16),
@@ -299,7 +325,9 @@ class _EducationTimelineRow extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: isMobile ? 14.5 : 16,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : AppColors.textPrimaryLight,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -342,7 +370,9 @@ class _EducationTimelineRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: isMobile ? 12.5 : 13,
                       height: 1.5,
-                      color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                      color: isDark
+                          ? AppColors.textSecondaryDark
+                          : AppColors.textSecondaryLight,
                     ),
                   ),
                 ],
@@ -354,4 +384,3 @@ class _EducationTimelineRow extends StatelessWidget {
     );
   }
 }
-
