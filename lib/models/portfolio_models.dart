@@ -7,7 +7,8 @@ class ProjectItem {
   final String category;
   final List<String> techStack;
   final List<String> highlights;
-  final Map<String, String> metrics; // e.g. {"Time Saved": "89%", "Students": "200+"}
+  final Map<String, String>
+  metrics; // e.g. {"Time Saved": "89%", "Students": "200+"}
   final String? liveUrl;
   final String? githubUrl;
   final bool isPlaceholder;
@@ -66,7 +67,8 @@ class ExperienceItem {
   final String period;
   final String duration;
   final String location;
-  final String typeBadge; // e.g. "Formal Internship", "Project-Based", "Self-Driven", "Govt. Training"
+  final String
+  typeBadge; // e.g. "Formal Internship", "Project-Based", "Self-Driven", "Govt. Training"
   final List<String> achievements;
   final List<String> tags;
   final Color accentColor;
@@ -114,6 +116,7 @@ class StatItem {
   final String sublabel;
   final IconData icon;
   final Color color;
+  final bool showCount;
 
   const StatItem({
     required this.count,
@@ -123,6 +126,7 @@ class StatItem {
     required this.sublabel,
     required this.icon,
     required this.color,
+    this.showCount = true,
   });
 }
 

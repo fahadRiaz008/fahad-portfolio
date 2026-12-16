@@ -307,7 +307,9 @@ class HeroSection extends StatelessWidget {
 
         // Hero Summary Pitch
         Text(
-          AppStrings.heroSummary,
+          isMobile
+              ? "Flutter developer building live mobile & web systems with Supabase and Firebase — including Phintech, a complete school LMS."
+              : AppStrings.heroSummary,
           textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: isMobile ? 13.5 : 16,
@@ -385,12 +387,13 @@ class HeroSection extends StatelessWidget {
               isDark: isDark,
               isMobile: isMobile,
             ),
-            _buildBadge(
-              icon: Icons.phone_rounded,
-              label: AppStrings.phone,
-              isDark: isDark,
-              isMobile: isMobile,
-            ),
+            if (!isMobile)
+              _buildBadge(
+                icon: Icons.phone_rounded,
+                label: AppStrings.phone,
+                isDark: isDark,
+                isMobile: isMobile,
+              ),
           ],
         ),
 

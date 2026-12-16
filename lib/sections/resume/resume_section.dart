@@ -19,7 +19,7 @@ class ResumeSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 16 : 36,
-        vertical: isMobile ? 32 : 48,
+        vertical: isMobile ? 20 : 48,
       ),
       child: Center(
         child: Container(

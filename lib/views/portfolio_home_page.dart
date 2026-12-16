@@ -185,7 +185,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const HeroSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 2: About Me
                     Container(
@@ -193,7 +193,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const AboutSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 3: Skills
                     Container(
@@ -201,7 +201,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const SkillsSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 4: Experience
                     Container(
@@ -209,7 +209,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const ExperienceSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 5: Projects
                     Container(
@@ -217,7 +217,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const ProjectsSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 6: Certifications
                     Container(
@@ -225,7 +225,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const CertificationsSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 7: Resume
                     Container(
@@ -233,7 +233,7 @@ class PortfolioHomePage extends StatelessWidget {
                       child: const ResumeSection(),
                     ),
 
-                    SizedBox(height: isMobile ? 12 : 30),
+                    SizedBox(height: isMobile ? 2 : 30),
 
                     // Section 8: Contact
                     Container(

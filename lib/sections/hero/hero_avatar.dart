@@ -6,17 +6,13 @@ import '../../core/constants/app_strings.dart';
 class HeroAvatar extends StatefulWidget {
   final double size;
 
-  const HeroAvatar({
-    super.key,
-    this.size = 320,
-  });
+  const HeroAvatar({super.key, this.size = 320});
 
   @override
   State<HeroAvatar> createState() => _HeroAvatarState();
 }
 
-class _HeroAvatarState extends State<HeroAvatar>
-    with TickerProviderStateMixin {
+class _HeroAvatarState extends State<HeroAvatar> with TickerProviderStateMixin {
   late AnimationController _rotationController;
   late AnimationController _floatController;
 
@@ -44,6 +40,11 @@ class _HeroAvatarState extends State<HeroAvatar>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isMobile = MediaQuery.of(context).size.width < 680;
+    if (isMobile && _rotationController.isAnimating) {
+      _rotationController.stop();
+      _floatController.stop();
+    }
 
     return AnimatedBuilder(
       animation: Listenable.merge([_rotationController, _floatController]),
@@ -141,7 +142,9 @@ class _HeroAvatarState extends State<HeroAvatar>
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 ShaderMask(
-                                  shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
+                                  shaderCallback: (bounds) => AppColors
+                                      .primaryGradient
+                                      .createShader(bounds),
                                   child: const Text(
                                     AppStrings.initials,
                                     style: TextStyle(
@@ -154,11 +157,18 @@ class _HeroAvatarState extends State<HeroAvatar>
                                 ),
                                 const SizedBox(height: 6),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.primary.withAlpha(40),
                                     borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: AppColors.primaryLight.withAlpha(80)),
+                                    border: Border.all(
+                                      color: AppColors.primaryLight.withAlpha(
+                                        80,
+                                      ),
+                                    ),
                                   ),
                                   child: const Text(
                                     "Profile Photo Slot",
@@ -183,11 +193,19 @@ class _HeroAvatarState extends State<HeroAvatar>
               Positioned(
                 bottom: widget.size * 0.05,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xE60E1626) : const Color(0xF2FFFFFF),
+                    color: isDark
+                        ? const Color(0xE60E1626)
+                        : const Color(0xF2FFFFFF),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: AppColors.accent.withAlpha(120), width: 1.2),
+                    border: Border.all(
+                      color: AppColors.accent.withAlpha(120),
+                      width: 1.2,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.accent.withAlpha(50),
@@ -213,7 +231,9 @@ class _HeroAvatarState extends State<HeroAvatar>
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                          color: isDark
+                              ? AppColors.textPrimaryDark
+                              : AppColors.textPrimaryLight,
                         ),
                       ),
                     ],

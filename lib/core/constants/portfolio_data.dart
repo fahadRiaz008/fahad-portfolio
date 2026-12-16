@@ -12,17 +12,19 @@ class PortfolioData {
       count: 3,
       suffix: " Mos",
       label: "Industry Experience",
-      sublabel: "Flutter Developer Intern at DevEx",
+      sublabel: "Flutter Developer Intern · DevEx",
       icon: Icons.work_outline_rounded,
       color: AppColors.secondary,
+      showCount: false,
     ),
     StatItem(
       count: 1,
       suffix: "x",
-      label: "Govt. Certified",
-      sublabel: "Punjab Skill Dev. Initiative (PSDI)",
+      label: "Government Certified",
+      sublabel: "Punjab Skill Development Initiative (PSDI)",
       icon: Icons.verified_rounded,
       color: AppColors.accent,
+      showCount: false,
     ),
     StatItem(
       count: 338,
@@ -42,7 +44,8 @@ class PortfolioData {
       institution: "University of Gujrat, Hafiz Hayat Campus",
       period: "2022 – 2026",
       gradeOrCgpa: "CGPA 3.38 / 4.00",
-      description: "Specialized in Mobile Application Architecture, Object-Oriented Software Engineering, Database Systems, and Distributed Computing. Led the Hostel Mess Management System FYP.",
+      description:
+          "Specialized in Mobile Application Architecture, Object-Oriented Software Engineering, Database Systems, and Distributed Computing. Led the Hostel Mess Management System FYP.",
       icon: Icons.school_rounded,
       color: AppColors.primary,
     ),
@@ -51,7 +54,8 @@ class PortfolioData {
       institution: "Gift College, Hafizabad",
       period: "2020 – 2022",
       gradeOrCgpa: "Pre-Engineering",
-      description: "Built solid foundation in Mathematics, Physics, Analytical Reasoning, and Algorithmic Problem Solving.",
+      description:
+          "Built solid foundation in Mathematics, Physics, Analytical Reasoning, and Algorithmic Problem Solving.",
       icon: Icons.menu_book_rounded,
       color: AppColors.secondary,
     ),
@@ -60,7 +64,8 @@ class PortfolioData {
       institution: "Govt High School #1, Hafizabad",
       period: "2018 – 2020",
       gradeOrCgpa: "Science",
-      description: "Core coursework in Computer Science, Mathematics, and Physics with distinction.",
+      description:
+          "Core coursework in Computer Science, Mathematics, and Physics with distinction.",
       icon: Icons.account_balance_rounded,
       color: AppColors.accent,
     ),
@@ -290,7 +295,8 @@ class PortfolioData {
     ProjectItem(
       id: "phintech",
       title: "Phintech — School Management System",
-      subtitle: "Complete school LMS with Admin, Teacher & Student dashboards, live on web and Android.",
+      subtitle:
+          "Complete school LMS with Admin, Teacher & Student dashboards, live on web and Android.",
       category: "Full-Stack Flutter & Supabase",
       techStack: [
         "Flutter",
@@ -321,7 +327,8 @@ class PortfolioData {
     ProjectItem(
       id: "inventory-management",
       title: "Inventory Management System",
-      subtitle: "Aurora Glass stock & purchase-order system for small businesses, live on the web.",
+      subtitle:
+          "Aurora Glass stock & purchase-order system for small businesses, live on the web.",
       category: "Flutter Web Management System",
       techStack: ["Flutter", "Dart", "GetX", "Supabase-ready", "GitHub Pages"],
       highlights: [
@@ -474,7 +481,8 @@ class PortfolioData {
     title: "Flutter Development Certificate",
     issuer: "Punjab Skill Development Initiative (PSDI)",
     year: "2024",
-    description: "Government-accredited intensive certification program covering advanced Flutter architecture, state management patterns (GetX / Provider), Firebase cloud integration, REST API consumption, asynchronous programming, and mobile app store deployment best practices.",
+    description:
+        "Government-accredited intensive certification program covering advanced Flutter architecture, state management patterns (GetX / Provider), Firebase cloud integration, REST API consumption, asynchronous programming, and mobile app store deployment best practices.",
     topics: [
       "Flutter UI Architecture & Custom Widgets",
       "GetX State Management & Dependency Injection",

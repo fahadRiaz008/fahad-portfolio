@@ -21,7 +21,7 @@ class _ParticleBackgroundState extends State<ParticleBackground>
   late AnimationController _controller;
   final List<_Particle> _particles = [];
   final Random _random = Random();
-  static const int _particleCount = 35;
+  static const int _particleCount = 18;
 
   @override
   void initState() {
@@ -32,14 +32,16 @@ class _ParticleBackgroundState extends State<ParticleBackground>
     )..repeat();
 
     for (int i = 0; i < _particleCount; i++) {
-      _particles.add(_Particle(
-        x: _random.nextDouble(),
-        y: _random.nextDouble(),
-        radius: _random.nextDouble() * 2.5 + 1.0,
-        speedX: (_random.nextDouble() - 0.5) * 0.0008,
-        speedY: (_random.nextDouble() - 0.5) * 0.0008,
-        opacity: _random.nextDouble() * 0.5 + 0.2,
-      ));
+      _particles.add(
+        _Particle(
+          x: _random.nextDouble(),
+          y: _random.nextDouble(),
+          radius: _random.nextDouble() * 2.5 + 1.0,
+          speedX: (_random.nextDouble() - 0.5) * 0.0008,
+          speedY: (_random.nextDouble() - 0.5) * 0.0008,
+          opacity: _random.nextDouble() * 0.5 + 0.2,
+        ),
+      );
     }
   }
 
@@ -51,6 +53,7 @@ class _ParticleBackgroundState extends State<ParticleBackground>
 
   @override
   Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 680;
     return Stack(
       children: [
         // Subtle ambient gradient background
@@ -90,7 +93,9 @@ class _ParticleBackgroundState extends State<ParticleBackground>
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  (widget.isDark ? AppColors.secondary : AppColors.secondaryLight)
+                  (widget.isDark
+                          ? AppColors.secondary
+                          : AppColors.secondaryLight)
                       .withAlpha(widget.isDark ? 35 : 20),
                   Colors.transparent,
                 ],
@@ -99,23 +104,24 @@ class _ParticleBackgroundState extends State<ParticleBackground>
           ),
         ),
 
-        // Animated Particle Mesh
-        Positioned.fill(
-          child: AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              for (var particle in _particles) {
-                particle.update();
-              }
-              return CustomPaint(
-                painter: _ParticlePainter(
-                  particles: _particles,
-                  isDark: widget.isDark,
-                ),
-              );
-            },
+        // Animated Particle Mesh (desktop only — keeps mobile scrolling fast)
+        if (!isMobile)
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                for (var particle in _particles) {
+                  particle.update();
+                }
+                return CustomPaint(
+                  painter: _ParticlePainter(
+                    particles: _particles,
+                    isDark: widget.isDark,
+                  ),
+                );
+              },
+            ),
           ),
-        ),
 
         // Main content
         widget.child,
@@ -156,10 +162,7 @@ class _ParticlePainter extends CustomPainter {
   final List<_Particle> particles;
   final bool isDark;
 
-  _ParticlePainter({
-    required this.particles,
-    required this.isDark,
-  });
+  _ParticlePainter({required this.particles, required this.isDark});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -169,7 +172,9 @@ class _ParticlePainter extends CustomPainter {
       ..strokeWidth = 0.75;
 
     final dotColor = isDark ? const Color(0xFF818CF8) : const Color(0xFF6366F1);
-    final linkColor = isDark ? const Color(0xFF6366F1) : const Color(0xFF06B6D4);
+    final linkColor = isDark
+        ? const Color(0xFF6366F1)
+        : const Color(0xFF06B6D4);
 
     // Draw connecting lines between close particles
     for (int i = 0; i < particles.length; i++) {
@@ -191,7 +196,9 @@ class _ParticlePainter extends CustomPainter {
       }
 
       // Draw particle dot
-      paint.color = dotColor.withAlpha((p1.opacity * (isDark ? 180 : 120)).toInt());
+      paint.color = dotColor.withAlpha(
+        (p1.opacity * (isDark ? 180 : 120)).toInt(),
+      );
       canvas.drawCircle(Offset(dx1, dy1), p1.radius, paint);
     }
   }

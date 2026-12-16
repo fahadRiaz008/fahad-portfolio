@@ -38,17 +38,25 @@ class _GlassContainerState extends State<GlassContainer> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final defaultBg = isDark
-        ? (_isHovered ? AppColors.darkCardHover.withAlpha(200) : AppColors.darkGlass)
+        ? (_isHovered
+              ? AppColors.darkCardHover.withAlpha(200)
+              : AppColors.darkGlass)
         : (_isHovered ? Colors.white : AppColors.lightGlass);
 
     final defaultBorder = isDark
         ? (_isHovered ? AppColors.primary.withAlpha(140) : AppColors.darkBorder)
-        : (_isHovered ? AppColors.primary.withAlpha(180) : AppColors.lightBorder);
+        : (_isHovered
+              ? AppColors.primary.withAlpha(180)
+              : AppColors.lightBorder);
 
+    final isMobile = MediaQuery.of(context).size.width < 680;
+    final effectiveBlur = isMobile
+        ? 0.0
+        : (widget.blur > 8 ? 8.0 : widget.blur);
     Widget container = ClipRRect(
       borderRadius: BorderRadius.circular(widget.borderRadius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: widget.blur, sigmaY: widget.blur),
+        filter: ImageFilter.blur(sigmaX: effectiveBlur, sigmaY: effectiveBlur),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: widget.padding ?? const EdgeInsets.all(20),
@@ -61,45 +69,45 @@ class _GlassContainerState extends State<GlassContainer> {
             ),
             boxShadow: isDark
                 ? (_isHovered && widget.enableHoverEffect
-                    ? [
-                        BoxShadow(
-                          color: AppColors.primary.withAlpha(40),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                      ]
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(30),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ])
+                      ? [
+                          BoxShadow(
+                            color: AppColors.primary.withAlpha(40),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
+                          ),
+                        ]
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(30),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ])
                 : (_isHovered && widget.enableHoverEffect
-                    ? [
-                        BoxShadow(
-                          color: AppColors.primary.withAlpha(40),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
-                        ),
-                        const BoxShadow(
-                          color: Color(0x0A0F172A),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ]
-                    : const [
-                        BoxShadow(
-                          color: Color(0x0F0F172A),
-                          blurRadius: 16,
-                          offset: Offset(0, 4),
-                        ),
-                        BoxShadow(
-                          color: Color(0x060F172A),
-                          blurRadius: 4,
-                          offset: Offset(0, 1),
-                        ),
-                      ]),
+                      ? [
+                          BoxShadow(
+                            color: AppColors.primary.withAlpha(40),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                          const BoxShadow(
+                            color: Color(0x0A0F172A),
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ]
+                      : const [
+                          BoxShadow(
+                            color: Color(0x0F0F172A),
+                            blurRadius: 16,
+                            offset: Offset(0, 4),
+                          ),
+                          BoxShadow(
+                            color: Color(0x060F172A),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
+                          ),
+                        ]),
           ),
           child: widget.child,
         ),
@@ -113,7 +121,9 @@ class _GlassContainerState extends State<GlassContainer> {
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
-      cursor: widget.onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      cursor: widget.onTap != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
       child: widget.onTap != null
           ? GestureDetector(onTap: widget.onTap, child: container)
           : container,

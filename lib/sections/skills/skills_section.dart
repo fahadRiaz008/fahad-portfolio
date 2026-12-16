@@ -26,7 +26,7 @@ class _SkillsSectionState extends State<SkillsSection> {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 16 : 36,
-        vertical: isMobile ? 32 : 48,
+        vertical: isMobile ? 20 : 48,
       ),
       child: Center(
         child: Container(
@@ -42,9 +42,10 @@ class _SkillsSectionState extends State<SkillsSection> {
               ),
 
               // Core Proficiency Highlights Bar (Flutter, Dart, GetX, Firebase)
-              _buildCoreProficiencyCard(isDark, isMobile),
-
-              SizedBox(height: isMobile ? 24 : 36),
+              if (!isMobile) ...[
+                _buildCoreProficiencyCard(isDark, isMobile),
+                const SizedBox(height: 36),
+              ],
 
               // Category Selector Tabs
               SingleChildScrollView(

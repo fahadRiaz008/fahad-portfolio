@@ -58,15 +58,19 @@ class SectionHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
               ],
-              Text(
-                badge.toUpperCase(),
-                style: TextStyle(
-                  color: isDark
-                      ? AppColors.primaryLight
-                      : AppColors.primaryDark,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
+              Flexible(
+                child: Text(
+                  badge.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isDark
+                        ? AppColors.primaryLight
+                        : AppColors.primaryDark,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -108,7 +112,7 @@ class SectionHeader extends StatelessWidget {
         ),
 
         // Subtitle
-        if (subtitle != null) ...[
+        if (subtitle != null && !isMobile) ...[
           const SizedBox(height: 12),
           Container(
             constraints: const BoxConstraints(maxWidth: 680),
@@ -125,7 +129,7 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 36),
+        SizedBox(height: isMobile ? 20 : 36),
       ],
     );
   }

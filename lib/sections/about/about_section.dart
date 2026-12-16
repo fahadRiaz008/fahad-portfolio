@@ -22,7 +22,7 @@ class AboutSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 16 : 36,
-        vertical: isMobile ? 32 : 48,
+        vertical: isMobile ? 20 : 48,
       ),
       child: Center(
         child: Container(
@@ -32,7 +32,8 @@ class AboutSection extends StatelessWidget {
               const SectionHeader(
                 badge: "About Me",
                 title: "Crafting High-Performance Mobile Experiences",
-                subtitle: "Dedicated Software Engineering graduate bridging modern UI engineering with scalable backend cloud systems.",
+                subtitle:
+                    "Dedicated Software Engineering graduate bridging modern UI engineering with scalable backend cloud systems.",
                 icon: Icons.person_rounded,
               ),
 
@@ -74,7 +75,9 @@ class AboutSection extends StatelessWidget {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            AppStrings.aboutSummary,
+                            isMobile
+                                ? "Software Engineering graduate (CGPA 3.38/4.0) and certified Flutter developer building complete live systems with Supabase and Firebase."
+                                : AppStrings.aboutSummary,
                             style: TextStyle(
                               fontSize: isMobile ? 13.5 : 16,
                               height: 1.65,
@@ -90,12 +93,12 @@ class AboutSection extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: isMobile ? 24 : 36),
+              SizedBox(height: isMobile ? 16 : 36),
 
               // Animated Impact Stats Grid (3 Cards)
               _buildStatsGrid(context, isMobile, isDesktop, isDark),
 
-              SizedBox(height: isMobile ? 36 : 48),
+              SizedBox(height: isMobile ? 20 : 48),
 
               // Education Timeline Card
               _buildEducationTimeline(context, isMobile, isDark),
@@ -167,32 +170,44 @@ class AboutSection extends StatelessWidget {
                           ),
                         ],
                       ),
-                      SizedBox(height: isMobile ? 12 : 16),
-                      CountUpText(
-                        targetValue: stat.count,
-                        prefix: stat.prefix,
-                        suffix: stat.suffix,
-                        isDecimal: isCGPA,
-                        style: TextStyle(
-                          fontSize: isMobile ? 25 : 32,
-                          fontWeight: FontWeight.w900,
-                          color: stat.color,
-                          letterSpacing: -0.5,
+                      SizedBox(height: isMobile ? 10 : 16),
+                      if (stat.showCount)
+                        CountUpText(
+                          targetValue: stat.count,
+                          prefix: stat.prefix,
+                          suffix: stat.suffix,
+                          isDecimal: isCGPA,
+                          style: TextStyle(
+                            fontSize: isMobile ? 25 : 32,
+                            fontWeight: FontWeight.w900,
+                            color: stat.color,
+                            letterSpacing: -0.5,
+                          ),
+                        )
+                      else
+                        Text(
+                          stat.label,
+                          style: TextStyle(
+                            fontSize: isMobile ? 19 : 24,
+                            fontWeight: FontWeight.w900,
+                            color: stat.color,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 4),
-                      Text(
-                        stat.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: isMobile ? 13.5 : 15,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppColors.textPrimaryDark
-                              : AppColors.textPrimaryLight,
+                      if (stat.showCount)
+                        Text(
+                          stat.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: isMobile ? 13.5 : 15,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight,
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 2),
                       Text(
                         stat.sublabel,
@@ -364,17 +379,19 @@ class _EducationTimelineRow extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: isMobile ? 6 : 8),
-                  Text(
-                    item.description,
-                    style: TextStyle(
-                      fontSize: isMobile ? 12.5 : 13,
-                      height: 1.5,
-                      color: isDark
-                          ? AppColors.textSecondaryDark
-                          : AppColors.textSecondaryLight,
+                  if (!isMobile) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      item.description,
+                      style: TextStyle(
+                        fontSize: isMobile ? 12.5 : 13,
+                        height: 1.5,
+                        color: isDark
+                            ? AppColors.textSecondaryDark
+                            : AppColors.textSecondaryLight,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

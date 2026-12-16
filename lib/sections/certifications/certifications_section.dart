@@ -41,7 +41,7 @@ class _CertificationsSectionState extends State<CertificationsSection>
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 16 : 36,
-        vertical: isMobile ? 32 : 48,
+        vertical: isMobile ? 20 : 48,
       ),
       child: Center(
         child: Container(
@@ -224,51 +224,58 @@ class _CertificationsSectionState extends State<CertificationsSection>
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
-                            children: cert.topics.map((topic) {
-                              return Container(
-                                constraints: BoxConstraints(
-                                  maxWidth: isMobile ? 300 : 520,
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: isMobile ? 9 : 12,
-                                  vertical: isMobile ? 4 : 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.darkCard
-                                      : AppColors.lightCard,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: isDark
-                                        ? AppColors.darkBorder
-                                        : AppColors.lightBorder,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.check_circle_outline,
-                                      size: 13,
-                                      color: AppColors.accent,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Flexible(
-                                      child: Text(
-                                        topic,
-                                        style: TextStyle(
-                                          fontSize: isMobile ? 11 : 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: isDark
-                                              ? AppColors.textPrimaryDark
-                                              : AppColors.textPrimaryLight,
+                            children:
+                                (isMobile ? cert.topics.take(4) : cert.topics)
+                                    .map((topic) {
+                                      return Container(
+                                        constraints: BoxConstraints(
+                                          maxWidth: isMobile ? 300 : 520,
                                         ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }).toList(),
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: isMobile ? 9 : 12,
+                                          vertical: isMobile ? 4 : 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isDark
+                                              ? AppColors.darkCard
+                                              : AppColors.lightCard,
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: isDark
+                                                ? AppColors.darkBorder
+                                                : AppColors.lightBorder,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(
+                                              Icons.check_circle_outline,
+                                              size: 13,
+                                              color: AppColors.accent,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Flexible(
+                                              child: Text(
+                                                topic,
+                                                style: TextStyle(
+                                                  fontSize: isMobile ? 11 : 12,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: isDark
+                                                      ? AppColors
+                                                            .textPrimaryDark
+                                                      : AppColors
+                                                            .textPrimaryLight,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    })
+                                    .toList(),
                           ),
                         ],
                       ),

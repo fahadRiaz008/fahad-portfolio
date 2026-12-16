@@ -29,7 +29,7 @@ class ProjectsSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 16 : 36,
-        vertical: isMobile ? 32 : 48,
+        vertical: isMobile ? 20 : 48,
       ),
       child: Center(
         child: Container(
@@ -345,7 +345,7 @@ class _ProjectCard extends StatelessWidget {
                 SizedBox(height: isMobile ? 12 : 16),
 
                 // Quantified Impact Metric Highlights
-                if (project.metrics.isNotEmpty)
+                if (project.metrics.isNotEmpty && !isMobile)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -402,7 +402,9 @@ class _ProjectCard extends StatelessWidget {
                 Wrap(
                   spacing: 5,
                   runSpacing: 5,
-                  children: project.techStack.take(4).map((tech) {
+                  children: project.techStack.take(isMobile ? 3 : 4).map((
+                    tech,
+                  ) {
                     return Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: isMobile ? 7 : 8,

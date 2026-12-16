@@ -50,6 +50,9 @@ class _TiltCardState extends State<TiltCard>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).size.width < 680) {
+      return GestureDetector(onTap: widget.onTap, child: widget.child);
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
@@ -58,7 +61,9 @@ class _TiltCardState extends State<TiltCard>
           onHover: (e) => _onHover(e, size),
           onEnter: _onEnter,
           onExit: _onExit,
-          cursor: widget.onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
+          cursor: widget.onTap != null
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
           child: GestureDetector(
             onTap: widget.onTap,
             child: AnimatedContainer(
@@ -68,7 +73,13 @@ class _TiltCardState extends State<TiltCard>
                 ..setEntry(3, 2, 0.001) // perspective
                 ..rotateX(_tiltX)
                 ..rotateY(_tiltY)
-                ..multiply(Matrix4.diagonal3Values(_isHovered ? 1.02 : 1.0, _isHovered ? 1.02 : 1.0, 1.0)),
+                ..multiply(
+                  Matrix4.diagonal3Values(
+                    _isHovered ? 1.02 : 1.0,
+                    _isHovered ? 1.02 : 1.0,
+                    1.0,
+                  ),
+                ),
               transformAlignment: Alignment.center,
               child: widget.child,
             ),
