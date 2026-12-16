@@ -78,7 +78,9 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                     gradient: LinearGradient(
                                       colors: [
                                         Colors.transparent,
-                                        Colors.white.withAlpha(isDark ? 15 : 25),
+                                        Colors.white.withAlpha(
+                                          isDark ? 15 : 25,
+                                        ),
                                         Colors.transparent,
                                       ],
                                       transform: const GradientRotation(0.4),
@@ -123,8 +125,10 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Expanded(
                                           child: Text(
@@ -145,10 +149,17 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                             vertical: isMobile ? 3 : 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: AppColors.accent.withAlpha(isDark ? 35 : 20),
-                                            borderRadius: BorderRadius.circular(8),
+                                            color: AppColors.accent.withAlpha(
+                                              isDark ? 35 : 20,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
                                             border: Border.all(
-                                                color: AppColors.accent.withAlpha(80)),
+                                              color: AppColors.accent.withAlpha(
+                                                80,
+                                              ),
+                                            ),
                                           ),
                                           child: Text(
                                             cert.year,
@@ -178,7 +189,10 @@ class _CertificationsSectionState extends State<CertificationsSection>
 
                           SizedBox(height: isMobile ? 14 : 20),
                           const Divider(
-                              height: 1, thickness: 1, color: AppColors.darkBorder),
+                            height: 1,
+                            thickness: 1,
+                            color: AppColors.darkBorder,
+                          ),
                           SizedBox(height: isMobile ? 12 : 18),
 
                           // Description
@@ -212,12 +226,17 @@ class _CertificationsSectionState extends State<CertificationsSection>
                             runSpacing: 6,
                             children: cert.topics.map((topic) {
                               return Container(
+                                constraints: BoxConstraints(
+                                  maxWidth: isMobile ? 300 : 520,
+                                ),
                                 padding: EdgeInsets.symmetric(
                                   horizontal: isMobile ? 9 : 12,
                                   vertical: isMobile ? 4 : 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                                  color: isDark
+                                      ? AppColors.darkCard
+                                      : AppColors.lightCard,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
                                     color: isDark
@@ -234,14 +253,16 @@ class _CertificationsSectionState extends State<CertificationsSection>
                                       color: AppColors.accent,
                                     ),
                                     const SizedBox(width: 5),
-                                    Text(
-                                      topic,
-                                      style: TextStyle(
-                                        fontSize: isMobile ? 11 : 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: isDark
-                                            ? AppColors.textPrimaryDark
-                                            : AppColors.textPrimaryLight,
+                                    Flexible(
+                                      child: Text(
+                                        topic,
+                                        style: TextStyle(
+                                          fontSize: isMobile ? 11 : 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: isDark
+                                              ? AppColors.textPrimaryDark
+                                              : AppColors.textPrimaryLight,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -262,4 +283,3 @@ class _CertificationsSectionState extends State<CertificationsSection>
     );
   }
 }
-

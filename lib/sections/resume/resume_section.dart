@@ -46,10 +46,13 @@ class ResumeSection extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.all(isMobile ? 12 : 16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEF4444).withAlpha(isDark ? 35 : 20),
+                              color: const Color(
+                                0xFFEF4444,
+                              ).withAlpha(isDark ? 35 : 20),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                  color: const Color(0xFFEF4444).withAlpha(80)),
+                                color: const Color(0xFFEF4444).withAlpha(80),
+                              ),
                             ),
                             child: Icon(
                               Icons.picture_as_pdf_rounded,
@@ -89,7 +92,10 @@ class ResumeSection extends StatelessWidget {
 
                       SizedBox(height: isMobile ? 16 : 24),
                       const Divider(
-                          height: 1, thickness: 1, color: AppColors.darkBorder),
+                        height: 1,
+                        thickness: 1,
+                        color: AppColors.darkBorder,
+                      ),
                       SizedBox(height: isMobile ? 16 : 24),
 
                       // Quick Highlights Grid inside Resume Card
@@ -164,6 +170,7 @@ class ResumeSection extends StatelessWidget {
     required bool isMobile,
   }) {
     return Container(
+      constraints: BoxConstraints(maxWidth: isMobile ? 320 : 480),
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 12 : 16,
         vertical: isMobile ? 8 : 12,
@@ -180,34 +187,35 @@ class ResumeSection extends StatelessWidget {
         children: [
           Icon(icon, size: isMobile ? 16 : 18, color: AppColors.secondary),
           SizedBox(width: isMobile ? 8 : 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: isMobile ? 12 : 13,
-                  fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? AppColors.textPrimaryDark
-                      : AppColors.textPrimaryLight,
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: isMobile ? 12 : 13,
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? AppColors.textPrimaryDark
+                        : AppColors.textPrimaryLight,
+                  ),
                 ),
-              ),
-              Text(
-                desc,
-                style: TextStyle(
-                  fontSize: isMobile ? 10.5 : 11.5,
-                  color: isDark
-                      ? AppColors.textMutedDark
-                      : AppColors.textMutedLight,
+                Text(
+                  desc,
+                  style: TextStyle(
+                    fontSize: isMobile ? 10.5 : 11.5,
+                    color: isDark
+                        ? AppColors.textMutedDark
+                        : AppColors.textMutedLight,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 }
-

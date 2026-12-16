@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/responsive_layout.dart';
 import '../../core/utils/url_helper.dart';
+import '../../widgets/common/brand_mark.dart';
 import '../../widgets/common/custom_buttons.dart';
 
 class PortfolioFooter extends StatelessWidget {
@@ -39,51 +40,42 @@ class PortfolioFooter extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: isMobile ? 32 : 36,
-                        height: isMobile ? 32 : 36,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            AppStrings.initials,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: isMobile ? 13 : 14,
-                            ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        BrandMark(size: isMobile ? 28 : 32),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppStrings.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: isMobile ? 14.5 : 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : AppColors.textPrimaryLight,
+                                ),
+                              ),
+                              Text(
+                                AppStrings.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: isMobile ? 10.5 : 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.secondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppStrings.name,
-                            style: TextStyle(
-                              fontSize: isMobile ? 14.5 : 16,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.textPrimaryDark
-                                  : AppColors.textPrimaryLight,
-                            ),
-                          ),
-                          Text(
-                            AppStrings.title,
-                            style: TextStyle(
-                              fontSize: isMobile ? 10.5 : 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
                   // Back to Top Button
@@ -98,10 +90,14 @@ class PortfolioFooter extends StatelessWidget {
                           vertical: isMobile ? 6 : 8,
                         ),
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkCard : const Color(0xFFF8FAFC),
+                          color: isDark
+                              ? AppColors.darkCard
+                              : const Color(0xFFF8FAFC),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                            color: isDark
+                                ? AppColors.darkBorder
+                                : AppColors.lightBorder,
                           ),
                         ),
                         child: Row(
@@ -120,7 +116,9 @@ class PortfolioFooter extends StatelessWidget {
                             Icon(
                               Icons.arrow_upward_rounded,
                               size: isMobile ? 12 : 14,
-                              color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                              color: isDark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primaryDark,
                             ),
                           ],
                         ),
@@ -146,7 +144,9 @@ class PortfolioFooter extends StatelessWidget {
                   fontSize: isMobile ? 12.5 : 14.5,
                   fontWeight: FontWeight.w600,
                   fontStyle: FontStyle.italic,
-                  color: isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
                 ),
               ),
 
@@ -160,21 +160,24 @@ class PortfolioFooter extends StatelessWidget {
                     icon: Icons.work_rounded,
                     tooltip: "LinkedIn",
                     size: isMobile ? 34 : 38,
-                    onPressed: () => UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
                   ),
                   const SizedBox(width: 10),
                   SocialIconButton(
                     icon: Icons.code_rounded,
                     tooltip: "GitHub",
                     size: isMobile ? 34 : 38,
-                    onPressed: () => UrlHelper.launchCustomUrl(AppStrings.githubUrl),
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(AppStrings.githubUrl),
                   ),
                   const SizedBox(width: 10),
                   SocialIconButton(
                     icon: Icons.email_rounded,
                     tooltip: "Email",
                     size: isMobile ? 34 : 38,
-                    onPressed: () => UrlHelper.sendEmail(toEmail: AppStrings.email),
+                    onPressed: () =>
+                        UrlHelper.sendEmail(toEmail: AppStrings.email),
                   ),
                   const SizedBox(width: 10),
                   SocialIconButton(
@@ -194,7 +197,9 @@ class PortfolioFooter extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: isMobile ? 11 : 12,
-                  color: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
+                  color: isDark
+                      ? AppColors.textMutedDark
+                      : AppColors.textMutedLight,
                 ),
               ),
             ],
@@ -204,4 +209,3 @@ class PortfolioFooter extends StatelessWidget {
     );
   }
 }
-

@@ -16,6 +16,8 @@ import '../sections/projects/projects_section.dart';
 import '../sections/resume/resume_section.dart';
 import '../sections/skills/skills_section.dart';
 import '../widgets/animations/particle_background.dart';
+import '../widgets/common/brand_mark.dart';
+import '../widgets/common/glass_container.dart';
 import '../widgets/navigation/desktop_navbar.dart';
 import '../widgets/navigation/mobile_bottom_bar.dart';
 import '../widgets/navigation/mobile_drawer.dart';
@@ -42,48 +44,47 @@ class PortfolioHomePage extends StatelessWidget {
         appBar: isDesktop
             ? null
             : PreferredSize(
-                preferredSize: const Size.fromHeight(56),
-                child: ClipRRect(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                    child: AppBar(
+                preferredSize: const Size.fromHeight(78),
+                child: SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                    child: GlassContainer(
+                      borderRadius: 22,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
                       backgroundColor: isDark
-                          ? AppColors.darkBg.withAlpha(200)
-                          : AppColors.lightBg.withAlpha(210),
-                      elevation: 0,
-                      centerTitle: false,
-                      title: Row(
+                          ? const Color(0xE60E1626)
+                          : const Color(0xF6FFFFFF),
+                      child: Row(
                         children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              gradient: AppColors.primaryGradient,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withAlpha(90),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Center(
-                              child: Text(
-                                AppStrings.initials,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13,
-                                ),
+                          Builder(
+                            builder: (context) => IconButton(
+                              icon: Icon(
+                                Icons.menu_rounded,
+                                size: 21,
+                                color: isDark
+                                    ? AppColors.textPrimaryDark
+                                    : AppColors.textPrimaryLight,
                               ),
+                              tooltip: "Menu",
+                              constraints: const BoxConstraints(
+                                minWidth: 36,
+                                minHeight: 36,
+                              ),
+                              padding: EdgeInsets.zero,
+                              onPressed: () =>
+                                  Scaffold.of(context).openDrawer(),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const BrandMark(size: 27),
+                          const SizedBox(width: 9),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   AppStrings.name,
@@ -109,17 +110,15 @@ class PortfolioHomePage extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 4),
-                                    Flexible(
+                                    const Flexible(
                                       child: Text(
                                         "Available for work",
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 10,
-                                          fontWeight: FontWeight.w600,
-                                          color: isDark
-                                              ? AppColors.accent
-                                              : AppColors.primaryDark,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.accent,
                                         ),
                                       ),
                                     ),
@@ -128,29 +127,40 @@ class PortfolioHomePage extends StatelessWidget {
                               ],
                             ),
                           ),
+                          IconButton(
+                            icon: Icon(
+                              isDark
+                                  ? Icons.light_mode_rounded
+                                  : Icons.dark_mode_rounded,
+                              color: isDark
+                                  ? AppColors.accentOrange
+                                  : AppColors.primary,
+                              size: 20,
+                            ),
+                            tooltip: "Toggle Theme",
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: themeController.toggleTheme,
+                          ),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.picture_as_pdf_rounded,
+                              color: Color(0xFFEF4444),
+                              size: 20,
+                            ),
+                            tooltip: "Resume",
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onPressed: () => ResumeModal.show(context),
+                          ),
                         ],
                       ),
-                      actions: [
-                        IconButton(
-                          icon: Icon(
-                            isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                            color: isDark ? AppColors.accentOrange : AppColors.primary,
-                            size: 20,
-                          ),
-                          tooltip: "Toggle Theme",
-                          onPressed: themeController.toggleTheme,
-                        ),
-                        IconButton(
-                          icon: const Icon(
-                            Icons.picture_as_pdf_rounded,
-                            color: Color(0xFFEF4444),
-                            size: 20,
-                          ),
-                          tooltip: "Resume",
-                          onPressed: () => ResumeModal.show(context),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
                     ),
                   ),
                 ),
@@ -265,4 +275,3 @@ class PortfolioHomePage extends StatelessWidget {
     });
   }
 }
-

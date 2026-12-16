@@ -47,7 +47,7 @@ class _GradientButtonState extends State<GradientButton> {
             1.0,
           ),
           transformAlignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             gradient: widget.gradient ?? AppColors.primaryGradient,
             borderRadius: BorderRadius.circular(12),
@@ -77,13 +77,17 @@ class _GradientButtonState extends State<GradientButton> {
                         Icon(widget.icon, size: 16, color: Colors.white),
                         const SizedBox(width: 8),
                       ],
-                      Text(
-                        widget.text,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.3,
+                      Flexible(
+                        child: Text(
+                          widget.text,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.3,
+                          ),
                         ),
                       ),
                     ],
@@ -142,29 +146,33 @@ class _GlassOutlineButtonState extends State<GlassOutlineButton> {
             1.0,
           ),
           transformAlignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: _isHovered
                 ? accent.withAlpha(isDark ? 40 : 25)
                 : (isDark ? AppColors.darkCard.withAlpha(150) : Colors.white),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _isHovered ? accent : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+              color: _isHovered
+                  ? accent
+                  : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
               width: 1.5,
             ),
             boxShadow: isDark
                 ? (_isHovered
-                    ? [
-                        BoxShadow(
-                          color: accent.withAlpha(50),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : null)
+                      ? [
+                          BoxShadow(
+                            color: accent.withAlpha(50),
+                            blurRadius: 16,
+                            offset: const Offset(0, 4),
+                          ),
+                        ]
+                      : null)
                 : [
                     BoxShadow(
-                      color: _isHovered ? accent.withAlpha(50) : const Color(0x0A0F172A),
+                      color: _isHovered
+                          ? accent.withAlpha(50)
+                          : const Color(0x0A0F172A),
                       blurRadius: _isHovered ? 16 : 8,
                       offset: const Offset(0, 2),
                     ),
@@ -181,19 +189,27 @@ class _GlassOutlineButtonState extends State<GlassOutlineButton> {
                     size: 16,
                     color: _isHovered
                         ? accent
-                        : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                        : (isDark
+                              ? AppColors.textPrimaryDark
+                              : AppColors.textPrimaryLight),
                   ),
                   const SizedBox(width: 8),
                 ],
-                Text(
-                  widget.text,
-                  style: TextStyle(
-                    color: _isHovered
-                        ? accent
-                        : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.3,
+                Flexible(
+                  child: Text(
+                    widget.text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _isHovered
+                          ? accent
+                          : (isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ),
               ],
@@ -231,7 +247,8 @@ class _SocialIconButtonState extends State<SocialIconButton> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor = widget.color ?? (isDark ? AppColors.primary : AppColors.primaryDark);
+    final activeColor =
+        widget.color ?? (isDark ? AppColors.primary : AppColors.primaryDark);
 
     return Tooltip(
       message: widget.tooltip,
@@ -278,7 +295,9 @@ class _SocialIconButtonState extends State<SocialIconButton> {
                 size: widget.size * 0.44,
                 color: _isHovered
                     ? activeColor
-                    : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
+                    : (isDark
+                          ? AppColors.textSecondaryDark
+                          : AppColors.textSecondaryLight),
               ),
             ),
           ),

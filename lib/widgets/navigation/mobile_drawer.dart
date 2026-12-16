@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../core/utils/url_helper.dart';
+import '../common/brand_mark.dart';
 import '../common/custom_buttons.dart';
 import '../resume_modal.dart';
 
@@ -78,31 +79,7 @@ class MobileDrawer extends StatelessWidget {
                   Expanded(
                     child: Row(
                       children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            gradient: AppColors.primaryGradient,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withAlpha(80),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: const Center(
-                            child: Text(
-                              AppStrings.initials,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ),
-                        ),
+                        const BrandMark(size: 30),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -116,7 +93,9 @@ class MobileDrawer extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                  color: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : AppColors.textPrimaryLight,
                                 ),
                               ),
                               Text(
@@ -153,7 +132,8 @@ class MobileDrawer extends StatelessWidget {
 
                   return ListView(
                     children: AppStrings.navItems.map((item) {
-                      final isSelected = activeSection.toLowerCase() == item.toLowerCase();
+                      final isSelected =
+                          activeSection.toLowerCase() == item.toLowerCase();
                       final color = _getNavColor(item);
                       final icon = _getNavIcon(item);
 
@@ -171,7 +151,10 @@ class MobileDrawer extends StatelessWidget {
                               portfolioController.scrollToSection(item);
                             },
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
                                 border: isSelected
@@ -183,7 +166,11 @@ class MobileDrawer extends StatelessWidget {
                                   Icon(
                                     icon,
                                     size: 18,
-                                    color: isSelected ? color : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
+                                    color: isSelected
+                                        ? color
+                                        : (isDark
+                                              ? AppColors.textSecondaryDark
+                                              : AppColors.textSecondaryLight),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
@@ -191,17 +178,25 @@ class MobileDrawer extends StatelessWidget {
                                       item,
                                       style: TextStyle(
                                         fontSize: 14.5,
-                                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
                                         color: isSelected
                                             ? color
-                                            : (isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight),
+                                            : (isDark
+                                                  ? AppColors.textPrimaryDark
+                                                  : AppColors.textPrimaryLight),
                                       ),
                                     ),
                                   ),
                                   Icon(
                                     Icons.arrow_forward_ios_rounded,
                                     size: 12,
-                                    color: isSelected ? color : (isDark ? AppColors.textMutedDark : AppColors.textMutedLight),
+                                    color: isSelected
+                                        ? color
+                                        : (isDark
+                                              ? AppColors.textMutedDark
+                                              : AppColors.textMutedLight),
                                   ),
                                 ],
                               ),
@@ -218,12 +213,17 @@ class MobileDrawer extends StatelessWidget {
               Obx(() {
                 final dark = themeController.isDarkMode;
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.lightBorder,
                     ),
                   ),
                   child: Row(
@@ -233,9 +233,13 @@ class MobileDrawer extends StatelessWidget {
                         child: Row(
                           children: [
                             Icon(
-                              dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                              dark
+                                  ? Icons.dark_mode_rounded
+                                  : Icons.light_mode_rounded,
                               size: 18,
-                              color: dark ? AppColors.accentOrange : AppColors.primary,
+                              color: dark
+                                  ? AppColors.accentOrange
+                                  : AppColors.primary,
                             ),
                             const SizedBox(width: 8),
                             Flexible(
@@ -246,7 +250,9 @@ class MobileDrawer extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 13.5,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                                  color: isDark
+                                      ? AppColors.textPrimaryDark
+                                      : AppColors.textPrimaryLight,
                                 ),
                               ),
                             ),
@@ -287,21 +293,24 @@ class MobileDrawer extends StatelessWidget {
                     icon: Icons.work_rounded,
                     tooltip: "LinkedIn",
                     size: 34,
-                    onPressed: () => UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(AppStrings.linkedinUrl),
                   ),
                   const SizedBox(width: 10),
                   SocialIconButton(
                     icon: Icons.code_rounded,
                     tooltip: "GitHub",
                     size: 34,
-                    onPressed: () => UrlHelper.launchCustomUrl(AppStrings.githubUrl),
+                    onPressed: () =>
+                        UrlHelper.launchCustomUrl(AppStrings.githubUrl),
                   ),
                   const SizedBox(width: 10),
                   SocialIconButton(
                     icon: Icons.email_rounded,
                     tooltip: "Email",
                     size: 34,
-                    onPressed: () => UrlHelper.sendEmail(toEmail: AppStrings.email),
+                    onPressed: () =>
+                        UrlHelper.sendEmail(toEmail: AppStrings.email),
                   ),
                   const SizedBox(width: 10),
                   SocialIconButton(
@@ -319,4 +328,3 @@ class MobileDrawer extends StatelessWidget {
     );
   }
 }
-

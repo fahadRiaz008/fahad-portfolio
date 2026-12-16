@@ -23,15 +23,15 @@ class HeroSection extends StatelessWidget {
 
     final avatarSize = isDesktop
         ? 370.0
-        : (isMobile ? (screenWidth * 0.60).clamp(200.0, 260.0) : 320.0);
+        : (isMobile ? (screenWidth * 0.52).clamp(185.0, 215.0) : 320.0);
 
     return Container(
       constraints: BoxConstraints(
         minHeight: isDesktop ? 700 : (isMobile ? 500 : 560),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 36,
-        vertical: isMobile ? 24 : 54,
+        horizontal: isMobile ? 20 : 36,
+        vertical: isMobile ? 18 : 54,
       ),
       child: Stack(
         clipBehavior: Clip.none,
@@ -129,9 +129,7 @@ class HeroSection extends StatelessWidget {
     PortfolioController portfolioController,
   ) {
     return Column(
-      crossAxisAlignment: isMobile
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Greeting & Role Badge
         Container(
@@ -199,9 +197,9 @@ class HeroSection extends StatelessWidget {
                   .createShader(bounds),
           child: Text(
             AppStrings.name,
-            textAlign: isMobile ? TextAlign.center : TextAlign.start,
+            textAlign: TextAlign.start,
             style: TextStyle(
-              fontSize: isMobile ? 36 : 60,
+              fontSize: isMobile ? 42 : 60,
               fontWeight: FontWeight.w900,
               letterSpacing: isMobile ? -1.0 : -1.5,
               height: 1.1,
@@ -218,7 +216,7 @@ class HeroSection extends StatelessWidget {
               AppColors.primaryGradient.createShader(bounds),
           child: Text(
             "Software Engineer & Flutter Developer",
-            textAlign: isMobile ? TextAlign.center : TextAlign.start,
+            textAlign: TextAlign.start,
             style: TextStyle(
               fontSize: isMobile ? 19 : 30,
               fontWeight: FontWeight.w900,
@@ -234,6 +232,7 @@ class HeroSection extends StatelessWidget {
         // Dynamic Typewriter Subtitle
         if (isMobile)
           Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 "Specialized in",
@@ -257,7 +256,7 @@ class HeroSection extends StatelessWidget {
                     "GetX State Management",
                     "Full-Cycle App Delivery",
                   ],
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.start,
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
@@ -309,7 +308,7 @@ class HeroSection extends StatelessWidget {
         // Hero Summary Pitch
         Text(
           AppStrings.heroSummary,
-          textAlign: isMobile ? TextAlign.center : TextAlign.start,
+          textAlign: TextAlign.start,
           style: TextStyle(
             fontSize: isMobile ? 13.5 : 16,
             color: isDark
@@ -322,25 +321,49 @@ class HeroSection extends StatelessWidget {
         SizedBox(height: isMobile ? 22 : 30),
 
         // CTAs: "Download Resume" & "View Projects"
-        Wrap(
-          spacing: isMobile ? 10 : 16,
-          runSpacing: isMobile ? 10 : 14,
-          alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
-          children: [
-            GradientButton(
-              text: "Download Resume",
-              icon: Icons.file_download_rounded,
-              height: isMobile ? 44 : 48,
-              onPressed: () => UrlHelper.downloadResume(),
-            ),
-            GlassOutlineButton(
-              text: "View Projects",
-              icon: Icons.arrow_forward_rounded,
-              height: isMobile ? 44 : 48,
-              onPressed: () => portfolioController.scrollToSection('Projects'),
-            ),
-          ],
-        ),
+        if (isMobile)
+          Row(
+            children: [
+              Expanded(
+                child: GradientButton(
+                  text: "Resume",
+                  icon: Icons.file_download_rounded,
+                  height: 50,
+                  onPressed: () => UrlHelper.downloadResume(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GlassOutlineButton(
+                  text: "Projects",
+                  icon: Icons.arrow_forward_rounded,
+                  height: 50,
+                  onPressed: () =>
+                      portfolioController.scrollToSection('Projects'),
+                ),
+              ),
+            ],
+          )
+        else
+          Wrap(
+            spacing: 16,
+            runSpacing: 14,
+            children: [
+              GradientButton(
+                text: "Download Resume",
+                icon: Icons.file_download_rounded,
+                height: 48,
+                onPressed: () => UrlHelper.downloadResume(),
+              ),
+              GlassOutlineButton(
+                text: "View Projects",
+                icon: Icons.arrow_forward_rounded,
+                height: 48,
+                onPressed: () =>
+                    portfolioController.scrollToSection('Projects'),
+              ),
+            ],
+          ),
 
         SizedBox(height: isMobile ? 18 : 26),
 
@@ -348,7 +371,7 @@ class HeroSection extends StatelessWidget {
         Wrap(
           spacing: isMobile ? 12 : 16,
           runSpacing: 8,
-          alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
+          alignment: WrapAlignment.start,
           children: [
             _buildBadge(
               icon: Icons.location_on_rounded,
@@ -377,7 +400,7 @@ class HeroSection extends StatelessWidget {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          alignment: isMobile ? WrapAlignment.center : WrapAlignment.start,
+          alignment: WrapAlignment.start,
           children: const [
             _TechChip(label: "Flutter"),
             _TechChip(label: "Dart"),
@@ -416,14 +439,18 @@ class HeroSection extends StatelessWidget {
         children: [
           Icon(icon, size: isMobile ? 12 : 14, color: AppColors.secondary),
           const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: isMobile ? 11.5 : 12.5,
-              color: isDark
-                  ? AppColors.textMutedDark
-                  : AppColors.textMutedLight,
-              fontWeight: FontWeight.w500,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: isMobile ? 11.5 : 12.5,
+                color: isDark
+                    ? AppColors.textMutedDark
+                    : AppColors.textMutedLight,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],

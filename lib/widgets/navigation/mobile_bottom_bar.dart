@@ -14,11 +14,36 @@ class MobileBottomBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final navTabs = [
-      {'label': 'Home', 'icon': Icons.home_rounded, 'section': 'Hero', 'color': AppColors.primary},
-      {'label': 'Skills', 'icon': Icons.bolt_rounded, 'section': 'Skills', 'color': AppColors.accent},
-      {'label': 'Projects', 'icon': Icons.code_rounded, 'section': 'Projects', 'color': AppColors.primary},
-      {'label': 'Resume', 'icon': Icons.description_rounded, 'section': 'Resume', 'color': const Color(0xFFEF4444)},
-      {'label': 'Hire Me', 'icon': Icons.send_rounded, 'section': 'Contact', 'color': AppColors.secondary},
+      {
+        'label': 'Home',
+        'icon': Icons.home_rounded,
+        'section': 'Hero',
+        'color': AppColors.primary,
+      },
+      {
+        'label': 'Skills',
+        'icon': Icons.bolt_rounded,
+        'section': 'Skills',
+        'color': AppColors.accent,
+      },
+      {
+        'label': 'Projects',
+        'icon': Icons.code_rounded,
+        'section': 'Projects',
+        'color': AppColors.primary,
+      },
+      {
+        'label': 'Resume',
+        'icon': Icons.description_rounded,
+        'section': 'Resume',
+        'color': const Color(0xFFEF4444),
+      },
+      {
+        'label': 'Hire Me',
+        'icon': Icons.send_rounded,
+        'section': 'Contact',
+        'color': AppColors.secondary,
+      },
     ];
 
     return SafeArea(
@@ -27,9 +52,12 @@ class MobileBottomBar extends StatelessWidget {
         child: GlassContainer(
           borderRadius: 26,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          backgroundColor: isDark ? const Color(0xE60E1626) : const Color(0xF6FFFFFF),
+          backgroundColor: isDark
+              ? const Color(0xE60E1626)
+              : const Color(0xF6FFFFFF),
           child: Obx(() {
-            final activeSection = portfolioController.activeSection.value.toLowerCase();
+            final activeSection = portfolioController.activeSection.value
+                .toLowerCase();
 
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -45,10 +73,14 @@ class MobileBottomBar extends StatelessWidget {
                 if (isSpecialHire) {
                   return Expanded(
                     child: InkWell(
-                      onTap: () => portfolioController.scrollToSection('Contact'),
+                      onTap: () =>
+                          portfolioController.scrollToSection('Contact'),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 7,
+                        ),
                         decoration: BoxDecoration(
                           gradient: AppColors.primaryGradient,
                           borderRadius: BorderRadius.circular(20),
@@ -60,21 +92,24 @@ class MobileBottomBar extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(icon, size: 13, color: Colors.white),
-                            const SizedBox(width: 4),
-                            const Text(
-                              "Hire",
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(icon, size: 13, color: Colors.white),
+                              const SizedBox(width: 4),
+                              const Text(
+                                "Hire",
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -92,9 +127,14 @@ class MobileBottomBar extends StatelessWidget {
                     },
                     borderRadius: BorderRadius.circular(16),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected ? color.withAlpha(isDark ? 35 : 20) : Colors.transparent,
+                        color: isSelected
+                            ? color.withAlpha(isDark ? 35 : 20)
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -105,7 +145,9 @@ class MobileBottomBar extends StatelessWidget {
                             size: 18,
                             color: isSelected
                                 ? color
-                                : (isDark ? AppColors.textMutedDark : AppColors.textMutedLight),
+                                : (isDark
+                                      ? AppColors.textMutedDark
+                                      : AppColors.textMutedLight),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -114,10 +156,14 @@ class MobileBottomBar extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 10,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                               color: isSelected
                                   ? color
-                                  : (isDark ? AppColors.textMutedDark : AppColors.textMutedLight),
+                                  : (isDark
+                                        ? AppColors.textMutedDark
+                                        : AppColors.textMutedLight),
                             ),
                           ),
                         ],
@@ -133,4 +179,3 @@ class MobileBottomBar extends StatelessWidget {
     );
   }
 }
-

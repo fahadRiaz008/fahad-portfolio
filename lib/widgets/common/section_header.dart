@@ -24,10 +24,11 @@ class SectionHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isMobile = ResponsiveLayout.isMobile(context);
 
+    final alignStart = isMobile || !isCentered;
     return Column(
-      crossAxisAlignment: isCentered
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
+      crossAxisAlignment: alignStart
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
         // Badge
         Container(
@@ -84,9 +85,9 @@ class SectionHeader extends StatelessWidget {
                   .createShader(bounds),
           child: Text(
             title,
-            textAlign: isCentered ? TextAlign.center : TextAlign.start,
+            textAlign: alignStart ? TextAlign.start : TextAlign.center,
             style: TextStyle(
-              fontSize: isMobile ? 28 : 38,
+              fontSize: isMobile ? 27 : 38,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
               color: Colors.white,
@@ -113,7 +114,7 @@ class SectionHeader extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 680),
             child: Text(
               subtitle!,
-              textAlign: isCentered ? TextAlign.center : TextAlign.start,
+              textAlign: alignStart ? TextAlign.start : TextAlign.center,
               style: TextStyle(
                 fontSize: isMobile ? 14 : 16,
                 color: isDark

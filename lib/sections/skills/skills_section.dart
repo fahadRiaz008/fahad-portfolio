@@ -51,7 +51,9 @@ class _SkillsSectionState extends State<SkillsSection> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: PortfolioData.skillCategories.asMap().entries.map((entry) {
+                  children: PortfolioData.skillCategories.asMap().entries.map((
+                    entry,
+                  ) {
                     final index = entry.key;
                     final cat = entry.value;
                     final isSelected = _selectedCategoryIndex == index;
@@ -60,7 +62,8 @@ class _SkillsSectionState extends State<SkillsSection> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: ChoiceChip(
                         selected: isSelected,
-                        onSelected: (_) => setState(() => _selectedCategoryIndex = index),
+                        onSelected: (_) =>
+                            setState(() => _selectedCategoryIndex = index),
                         showCheckmark: false,
                         avatar: Icon(
                           cat.icon,
@@ -74,17 +77,23 @@ class _SkillsSectionState extends State<SkillsSection> {
                             fontWeight: FontWeight.w600,
                             color: isSelected
                                 ? Colors.white
-                                : (isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight),
+                                : (isDark
+                                      ? AppColors.textSecondaryDark
+                                      : AppColors.textSecondaryLight),
                           ),
                         ),
                         selectedColor: AppColors.primary,
-                        backgroundColor: isDark ? AppColors.darkCard : AppColors.lightCard,
+                        backgroundColor: isDark
+                            ? AppColors.darkCard
+                            : AppColors.lightCard,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                           side: BorderSide(
                             color: isSelected
                                 ? AppColors.primary
-                                : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                                : (isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.lightBorder),
                           ),
                         ),
                       ),
@@ -111,10 +120,22 @@ class _SkillsSectionState extends State<SkillsSection> {
 
   Widget _buildCoreProficiencyCard(bool isDark, bool isMobile) {
     final coreSkills = [
-      {"name": "Flutter Framework", "pct": 0.95, "color": const Color(0xFF02569B)},
+      {
+        "name": "Flutter Framework",
+        "pct": 0.95,
+        "color": const Color(0xFF02569B),
+      },
       {"name": "Dart Language", "pct": 0.92, "color": const Color(0xFF0175C2)},
-      {"name": "GetX State Architecture", "pct": 0.90, "color": AppColors.accentPurple},
-      {"name": "Firebase Realtime & Auth", "pct": 0.88, "color": const Color(0xFFFFA000)},
+      {
+        "name": "GetX State Architecture",
+        "pct": 0.90,
+        "color": AppColors.accentPurple,
+      },
+      {
+        "name": "Firebase Realtime & Auth",
+        "pct": 0.88,
+        "color": const Color(0xFFFFA000),
+      },
     ];
 
     return GlassContainer(
@@ -125,7 +146,11 @@ class _SkillsSectionState extends State<SkillsSection> {
         children: [
           Row(
             children: [
-              const Icon(Icons.check_circle_rounded, size: 18, color: AppColors.accent),
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: AppColors.accent,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -133,7 +158,9 @@ class _SkillsSectionState extends State<SkillsSection> {
                   style: TextStyle(
                     fontSize: isMobile ? 14.5 : 16,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                    color: isDark
+                        ? AppColors.textPrimaryDark
+                        : AppColors.textPrimaryLight,
                   ),
                 ),
               ),
@@ -152,14 +179,21 @@ class _SkillsSectionState extends State<SkillsSection> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        name,
-                        style: TextStyle(
-                          fontSize: isMobile ? 12.5 : 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: isMobile ? 12.5 : 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         "${(pct * 100).toInt()}%",
                         style: TextStyle(
@@ -176,7 +210,9 @@ class _SkillsSectionState extends State<SkillsSection> {
                     child: Container(
                       height: isMobile ? 6 : 8,
                       width: double.infinity,
-                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                      color: isDark
+                          ? const Color(0xFF1E293B)
+                          : const Color(0xFFE2E8F0),
                       child: FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: pct,
@@ -207,9 +243,13 @@ class _SkillsSectionState extends State<SkillsSection> {
   ) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        int crossAxisCount = isDesktop ? 3 : (constraints.maxWidth < 320 ? 1 : 2);
+        int crossAxisCount = isDesktop
+            ? 3
+            : (constraints.maxWidth < 320 ? 1 : 2);
         double spacing = isMobile ? 10 : 14;
-        double itemWidth = (constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount;
+        double itemWidth =
+            (constraints.maxWidth - (spacing * (crossAxisCount - 1))) /
+            crossAxisCount;
 
         return Wrap(
           spacing: spacing,
@@ -251,7 +291,9 @@ class _SkillsSectionState extends State<SkillsSection> {
                           style: TextStyle(
                             fontSize: isMobile ? 12.5 : 14,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+                            color: isDark
+                                ? AppColors.textPrimaryDark
+                                : AppColors.textPrimaryLight,
                           ),
                         ),
                       ),
@@ -262,10 +304,14 @@ class _SkillsSectionState extends State<SkillsSection> {
                             vertical: isMobile ? 2 : 3,
                           ),
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.primary.withAlpha(35) : const Color(0xFFEEF2FF),
+                            color: isDark
+                                ? AppColors.primary.withAlpha(35)
+                                : const Color(0xFFEEF2FF),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: isDark ? AppColors.primary.withAlpha(80) : const Color(0xFFC7D2FE),
+                              color: isDark
+                                  ? AppColors.primary.withAlpha(80)
+                                  : const Color(0xFFC7D2FE),
                             ),
                           ),
                           child: Text(
@@ -273,7 +319,9 @@ class _SkillsSectionState extends State<SkillsSection> {
                             style: TextStyle(
                               fontSize: isMobile ? 10 : 11,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? AppColors.primaryLight : AppColors.primaryDark,
+                              color: isDark
+                                  ? AppColors.primaryLight
+                                  : AppColors.primaryDark,
                             ),
                           ),
                         ),
@@ -288,4 +336,3 @@ class _SkillsSectionState extends State<SkillsSection> {
     );
   }
 }
-
