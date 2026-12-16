@@ -8,6 +8,7 @@ import '../../models/portfolio_models.dart';
 import '../../widgets/animations/countup_text.dart';
 import '../../widgets/animations/tilt_card.dart';
 import '../../widgets/common/glass_container.dart';
+import '../../widgets/common/mobile_carousel.dart';
 import '../../widgets/common/section_header.dart';
 
 class AboutSection extends StatelessWidget {
@@ -116,6 +117,15 @@ class AboutSection extends StatelessWidget {
     bool isDark,
   ) {
     final stats = PortfolioData.stats;
+
+    if (isMobile) {
+      return MobileCarousel(
+        count: stats.length,
+        height: 124,
+        colorAt: (i) => stats[i].color,
+        builder: (context, i) => _buildMobileStatCard(stats[i], isDark),
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -228,6 +238,82 @@ class AboutSection extends StatelessWidget {
           }).toList(),
         );
       },
+    );
+  }
+
+  Widget _buildMobileStatCard(StatItem stat, bool isDark) {
+    final isCGPA = stat.label.contains("CGPA");
+    final headingStyle = TextStyle(
+      fontSize: 19,
+      fontWeight: FontWeight.w900,
+      color: stat.color,
+      letterSpacing: -0.5,
+    );
+    return GlassContainer(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderRadius: 16,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(11),
+            decoration: BoxDecoration(
+              color: stat.color.withAlpha(isDark ? 35 : 20),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(stat.icon, color: stat.color, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (stat.showCount)
+                  CountUpText(
+                    targetValue: stat.count,
+                    prefix: stat.prefix,
+                    suffix: stat.suffix,
+                    isDecimal: isCGPA,
+                    style: headingStyle,
+                  )
+                else
+                  Text(
+                    stat.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: headingStyle,
+                  ),
+                const SizedBox(height: 3),
+                if (stat.showCount)
+                  Text(
+                    stat.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark
+                          ? AppColors.textPrimaryDark
+                          : AppColors.textPrimaryLight,
+                    ),
+                  ),
+                Text(
+                  stat.sublabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.3,
+                    color: isDark
+                        ? AppColors.textMutedDark
+                        : AppColors.textMutedLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -55,7 +55,7 @@ class ExperienceSection extends StatelessWidget {
   }
 }
 
-class _ExperienceTimelineNode extends StatelessWidget {
+class _ExperienceTimelineNode extends StatefulWidget {
   final ExperienceItem exp;
   final bool isLast;
   final bool isDark;
@@ -69,24 +69,34 @@ class _ExperienceTimelineNode extends StatelessWidget {
   });
 
   @override
+  State<_ExperienceTimelineNode> createState() =>
+      _ExperienceTimelineNodeState();
+}
+
+class _ExperienceTimelineNodeState extends State<_ExperienceTimelineNode> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: isMobile ? 16 : 22),
+      padding: EdgeInsets.only(bottom: widget.isMobile ? 16 : 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Node Indicator Circle
           Container(
             margin: const EdgeInsets.only(top: 4),
-            width: isMobile ? 32 : 44,
-            height: isMobile ? 32 : 44,
+            width: widget.isMobile ? 32 : 44,
+            height: widget.isMobile ? 32 : 44,
             decoration: BoxDecoration(
-              color: exp.accentColor.withAlpha(isDark ? 40 : 25),
+              color: widget.exp.accentColor.withAlpha(widget.isDark ? 40 : 25),
               shape: BoxShape.circle,
-              border: Border.all(color: exp.accentColor, width: 2),
+              border: Border.all(color: widget.exp.accentColor, width: 2),
               boxShadow: [
                 BoxShadow(
-                  color: exp.accentColor.withAlpha(isDark ? 80 : 40),
+                  color: widget.exp.accentColor.withAlpha(
+                    widget.isDark ? 80 : 40,
+                  ),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),
@@ -94,25 +104,25 @@ class _ExperienceTimelineNode extends StatelessWidget {
             ),
             child: Center(
               child: Icon(
-                exp.icon,
-                size: isMobile ? 15 : 20,
-                color: exp.accentColor,
+                widget.exp.icon,
+                size: widget.isMobile ? 15 : 20,
+                color: widget.exp.accentColor,
               ),
             ),
           ),
-          SizedBox(width: isMobile ? 12 : 18),
+          SizedBox(width: widget.isMobile ? 12 : 18),
 
           // Experience Card Content
           Expanded(
             child: TiltCard(
               child: GlassContainer(
-                padding: EdgeInsets.all(isMobile ? 14 : 26),
+                padding: EdgeInsets.all(widget.isMobile ? 14 : 26),
                 borderRadius: 18,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Header: Role + Type Badge + Duration
-                    if (isMobile)
+                    if (widget.isMobile)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -122,38 +132,38 @@ class _ExperienceTimelineNode extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  exp.role,
+                                  widget.exp.role,
                                   style: TextStyle(
                                     fontSize: 15.5,
                                     fontWeight: FontWeight.w800,
-                                    color: isDark
+                                    color: widget.isDark
                                         ? AppColors.textPrimaryDark
                                         : AppColors.textPrimaryLight,
                                   ),
                                 ),
                               ),
                               _buildTypeBadge(
-                                exp.typeBadge,
-                                exp.accentColor,
-                                isDark,
+                                widget.exp.typeBadge,
+                                widget.exp.accentColor,
+                                widget.isDark,
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            "${exp.company} • ${exp.period}",
+                            "${widget.exp.company} • ${widget.exp.period}",
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
-                              color: exp.accentColor,
+                              color: widget.exp.accentColor,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            "${exp.location} • ${exp.duration}",
+                            "${widget.exp.location} • ${widget.exp.duration}",
                             style: TextStyle(
                               fontSize: 11.5,
-                              color: isDark
+                              color: widget.isDark
                                   ? AppColors.textMutedDark
                                   : AppColors.textMutedLight,
                             ),
@@ -174,29 +184,29 @@ class _ExperienceTimelineNode extends StatelessWidget {
                                   runSpacing: 6,
                                   children: [
                                     Text(
-                                      exp.role,
+                                      widget.exp.role,
                                       style: TextStyle(
                                         fontSize: 20,
                                         fontWeight: FontWeight.w800,
-                                        color: isDark
+                                        color: widget.isDark
                                             ? AppColors.textPrimaryDark
                                             : AppColors.textPrimaryLight,
                                       ),
                                     ),
                                     _buildTypeBadge(
-                                      exp.typeBadge,
-                                      exp.accentColor,
-                                      isDark,
+                                      widget.exp.typeBadge,
+                                      widget.exp.accentColor,
+                                      widget.isDark,
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  "${exp.company} • ${exp.period} • ${exp.location}",
+                                  "${widget.exp.company} • ${widget.exp.period} • ${widget.exp.location}",
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
-                                    color: exp.accentColor,
+                                    color: widget.exp.accentColor,
                                   ),
                                 ),
                               ],
@@ -208,22 +218,22 @@ class _ExperienceTimelineNode extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: isDark
+                              color: widget.isDark
                                   ? AppColors.darkCard
                                   : AppColors.lightCard,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: isDark
+                                color: widget.isDark
                                     ? AppColors.darkBorder
                                     : AppColors.lightBorder,
                               ),
                             ),
                             child: Text(
-                              exp.duration,
+                              widget.exp.duration,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
-                                color: isDark
+                                color: widget.isDark
                                     ? AppColors.textSecondaryDark
                                     : AppColors.textSecondaryLight,
                               ),
@@ -232,19 +242,23 @@ class _ExperienceTimelineNode extends StatelessWidget {
                         ],
                       ),
 
-                    SizedBox(height: isMobile ? 12 : 16),
+                    SizedBox(height: widget.isMobile ? 12 : 16),
                     const Divider(
                       height: 1,
                       thickness: 1,
                       color: AppColors.darkBorder,
                     ),
-                    SizedBox(height: isMobile ? 10 : 14),
+                    SizedBox(height: widget.isMobile ? 10 : 14),
 
                     // Bullet Points
-                    ...(isMobile ? exp.achievements.take(2) : exp.achievements)
+                    ...(widget.isMobile && !_open
+                            ? widget.exp.achievements.take(1)
+                            : widget.exp.achievements)
                         .map(
                           (point) => Padding(
-                            padding: EdgeInsets.only(bottom: isMobile ? 8 : 10),
+                            padding: EdgeInsets.only(
+                              bottom: widget.isMobile ? 8 : 10,
+                            ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -255,17 +269,17 @@ class _ExperienceTimelineNode extends StatelessWidget {
                                   ),
                                   child: Icon(
                                     Icons.arrow_right_alt_rounded,
-                                    size: isMobile ? 14 : 16,
-                                    color: exp.accentColor,
+                                    size: widget.isMobile ? 14 : 16,
+                                    color: widget.exp.accentColor,
                                   ),
                                 ),
                                 Expanded(
                                   child: Text(
                                     point,
                                     style: TextStyle(
-                                      fontSize: isMobile ? 12.5 : 13.5,
+                                      fontSize: widget.isMobile ? 12.5 : 13.5,
                                       height: 1.5,
-                                      color: isDark
+                                      color: widget.isDark
                                           ? AppColors.textSecondaryDark
                                           : AppColors.textSecondaryLight,
                                     ),
@@ -276,7 +290,7 @@ class _ExperienceTimelineNode extends StatelessWidget {
                           ),
                         ),
 
-                    SizedBox(height: isMobile ? 10 : 14),
+                    SizedBox(height: widget.isMobile ? 10 : 14),
 
                     // Skills Gained Tag Row / Column
                     Column(
@@ -285,9 +299,9 @@ class _ExperienceTimelineNode extends StatelessWidget {
                         Text(
                           "Skills Gained:",
                           style: TextStyle(
-                            fontSize: isMobile ? 11 : 12,
+                            fontSize: widget.isMobile ? 11 : 12,
                             fontWeight: FontWeight.w700,
-                            color: isDark
+                            color: widget.isDark
                                 ? AppColors.textMutedDark
                                 : AppColors.textMutedLight,
                           ),
@@ -296,36 +310,68 @@ class _ExperienceTimelineNode extends StatelessWidget {
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
-                          children: (isMobile ? exp.tags.take(3) : exp.tags)
-                              .map((tag) {
-                                return Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: isMobile ? 7 : 9,
-                                    vertical: isMobile ? 2.5 : 3.5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: exp.accentColor.withAlpha(
-                                      isDark ? 25 : 15,
-                                    ),
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: exp.accentColor.withAlpha(60),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    tag,
-                                    style: TextStyle(
-                                      fontSize: isMobile ? 10.5 : 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: exp.accentColor,
-                                    ),
-                                  ),
-                                );
-                              })
-                              .toList(),
+                          children:
+                              (widget.isMobile && !_open
+                                      ? widget.exp.tags.take(3)
+                                      : widget.exp.tags)
+                                  .map((tag) {
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: widget.isMobile ? 7 : 9,
+                                        vertical: widget.isMobile ? 2.5 : 3.5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: widget.exp.accentColor.withAlpha(
+                                          widget.isDark ? 25 : 15,
+                                        ),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: widget.exp.accentColor
+                                              .withAlpha(60),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        tag,
+                                        style: TextStyle(
+                                          fontSize: widget.isMobile ? 10.5 : 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: widget.exp.accentColor,
+                                        ),
+                                      ),
+                                    );
+                                  })
+                                  .toList(),
                         ),
                       ],
                     ),
+                    if (widget.isMobile && widget.exp.achievements.length > 1)
+                      InkWell(
+                        onTap: () => setState(() => _open = !_open),
+                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _open ? 'Show less' : 'Show more',
+                                style: TextStyle(
+                                  color: widget.exp.accentColor,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              Icon(
+                                _open
+                                    ? Icons.expand_less_rounded
+                                    : Icons.expand_more_rounded,
+                                color: widget.exp.accentColor,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

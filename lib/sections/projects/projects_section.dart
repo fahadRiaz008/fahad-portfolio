@@ -10,6 +10,7 @@ import '../../core/utils/url_helper.dart';
 import '../../models/portfolio_models.dart';
 import '../../widgets/animations/tilt_card.dart';
 import '../../widgets/common/glass_container.dart';
+import '../../widgets/common/mobile_carousel.dart';
 import '../../widgets/common/section_header.dart';
 import 'project_detail_modal.dart';
 
@@ -123,6 +124,22 @@ class ProjectsSection extends StatelessWidget {
                   }
                   return true;
                 }).toList();
+
+                if (isMobile) {
+                  return MobileCarousel(
+                    key: ValueKey(filter),
+                    count: filteredProjects.length,
+                    height: 400,
+                    colorAt: (i) => filteredProjects[i].accentColor,
+                    builder: (context, i) => _ProjectCard(
+                      project: filteredProjects[i],
+                      isDark: isDark,
+                      isMobile: true,
+                      onTap: () =>
+                          ProjectDetailModal.show(context, filteredProjects[i]),
+                    ),
+                  );
+                }
 
                 return LayoutBuilder(
                   builder: (context, constraints) {
