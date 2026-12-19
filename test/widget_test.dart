@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portfolio/main.dart';
@@ -68,6 +69,77 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.textContaining('Open to Work'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Skills follow pointer, never overlap; contact centered', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FahadPortfolioApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('From schema to screen.'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 1200));
+
+    const labels = [
+      'Flutter',
+      'Supabase',
+      'Firebase',
+      'Dart',
+      'GetX',
+      'PostgreSQL',
+      'REST APIs',
+      'GitHub',
+      'DSA · OOP',
+    ];
+    Map<String, Rect> rects() => {
+      for (final l in labels) l: tester.getRect(find.text(l).last),
+    };
+    final before = rects();
+
+    // Move mouse to right side of skills area.
+    final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    final area = tester.getRect(find.text('From schema to screen.'));
+    await gesture.addPointer(location: Offset(area.left + 80, area.bottom + 160));
+    for (var k = 0; k < 6; k++) {
+      await gesture.moveTo(Offset(300 + k * 160, area.bottom + 220));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.pump(const Duration(milliseconds: 900));
+    final after = rects();
+
+    // Chips moved with pointer (parallax to the right).
+    var movedRight = 0;
+    for (final l in labels) {
+      if (after[l]!.center.dx > before[l]!.center.dx + 2) movedRight++;
+    }
+    expect(movedRight, greaterThanOrEqualTo(6));
+
+    // No chip text rects overlap each other.
+    final list = after.values.toList();
+    for (var i = 0; i < list.length; i++) {
+      for (var j = i + 1; j < list.length; j++) {
+        expect(list[i].overlaps(list[j]), isFalse,
+            reason: 'chips $i and $j overlap');
+      }
+    }
+    await gesture.removePointer();
+
+    // Contact content centered horizontally.
+    await tester.scrollUntilVisible(
+      find.textContaining('ship it together'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    final title = tester.getCenter(find.text('Have an idea?'));
+    expect((title.dx - 640).abs(), lessThan(30));
     expect(tester.takeException(), isNull);
   });
 }

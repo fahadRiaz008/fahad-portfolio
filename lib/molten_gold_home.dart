@@ -17,7 +17,11 @@ TextStyle _t(double size, FontWeight w, [Color c = _ink]) =>
 
 Widget _goldText(String text, double size, FontWeight w) => ShaderMask(
   shaderCallback: (r) => _goldGrad.createShader(r),
-  child: Text(text, style: _t(size, w, Colors.white)),
+  child: Text(
+    text,
+    textAlign: TextAlign.center,
+    style: _t(size, w, Colors.white),
+  ),
 );
 
 /// Fully diffuse radial light: eased multi-stop falloff so the glow has
@@ -1648,10 +1652,103 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     ('DSA · OOP', 13.0, 0.70, 0.80),
   ];
 
+  // Pointer position over the skills area, normalised to -1..1.
+  // _target is where the cursor/finger is; _pointer eases toward it
+  // every frame so chips glide instead of jumping.
+  Offset _target = Offset.zero;
+  Offset _pointer = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.addListener(_easePointer);
+  }
+
+  void _easePointer() {
+    _pointer = Offset.lerp(_pointer, _target, 0.12) ?? _pointer;
+  }
+
   @override
   void dispose() {
+    _c.removeListener(_easePointer);
     _c.dispose();
     super.dispose();
+  }
+
+  void _onPointer(Offset local, Size area) {
+    _target = Offset(
+      ((local.dx / area.width) * 2 - 1).clamp(-1.0, 1.0),
+      ((local.dy / area.height) * 2 - 1).clamp(-1.0, 1.0),
+    );
+  }
+
+  Size _chipSize(int i) {
+    final label = _skills[i].$1;
+    final font = _skills[i].$2;
+    return Size(label.length * font * 0.66 + 40, font + 26);
+  }
+
+  /// Base scattered position + bobbing float + pointer parallax,
+  /// then a separation pass so chips can never overlap each other.
+  List<Offset> _positions(double w, double h) {
+    final pos = <Offset>[];
+    for (var i = 0; i < _skills.length; i++) {
+      final size = _chipSize(i);
+      final depth = 0.45 + (i % 4) * 0.18; // varied parallax depth
+      final a = (_c.value + i / _skills.length) * math.pi * 2;
+      final bob = Offset(
+        math.cos(a) * 3,
+        math.sin(a) * (5.0 + (i % 3) * 2.5),
+      );
+      final parallax = Offset(
+        _pointer.dx * 26 * depth,
+        _pointer.dy * 16 * depth,
+      );
+      var x = (_skills[i].$3 * w).clamp(0.0, math.max(0.0, w - size.width)).toDouble();
+      var y = _skills[i].$4 * (h - 56);
+      x = (x + bob.dx + parallax.dx).clamp(0.0, math.max(0.0, w - size.width)).toDouble();
+      y = (y + bob.dy + parallax.dy).clamp(0.0, math.max(0.0, h - size.height)).toDouble();
+      pos.add(Offset(x, y));
+    }
+    // Separation: push overlapping chips apart (few relaxation passes).
+    const gap = 10.0;
+    for (var pass = 0; pass < 24; pass++) {
+      var moved = false;
+      for (var i = 0; i < pos.length; i++) {
+        for (var j = i + 1; j < pos.length; j++) {
+          final si = _chipSize(i);
+          final sj = _chipSize(j);
+          final ri = Rect.fromLTWH(pos[i].dx, pos[i].dy, si.width, si.height);
+          final rj = Rect.fromLTWH(pos[j].dx, pos[j].dy, sj.width, sj.height);
+          final overlapX =
+              (ri.width + rj.width) / 2 + gap - (ri.center.dx - rj.center.dx).abs();
+          final overlapY =
+              (ri.height + rj.height) / 2 + gap - (ri.center.dy - rj.center.dy).abs();
+          if (overlapX > 0 && overlapY > 0) {
+            moved = true;
+            if (overlapX < overlapY) {
+              final dir = ri.center.dx <= rj.center.dx ? 1.0 : -1.0;
+              pos[i] = pos[i].translate(-dir * overlapX / 2, 0);
+              pos[j] = pos[j].translate(dir * overlapX / 2, 0);
+            } else {
+              final dir = ri.center.dy <= rj.center.dy ? 1.0 : -1.0;
+              pos[i] = pos[i].translate(0, -dir * overlapY / 2);
+              pos[j] = pos[j].translate(0, dir * overlapY / 2);
+            }
+          }
+        }
+      }
+      // Keep everything inside the area after pushing.
+      for (var i = 0; i < pos.length; i++) {
+        final size = _chipSize(i);
+        pos[i] = Offset(
+          pos[i].dx.clamp(0.0, math.max(0.0, w - size.width)),
+          pos[i].dy.clamp(0.0, math.max(0.0, h - size.height)),
+        );
+      }
+      if (!moved) break;
+    }
+    return pos;
   }
 
   @override
@@ -1665,60 +1762,77 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
           builder: (_, c) {
             final w = c.maxWidth;
             final h = mobile ? 400.0 : 350.0;
-            return SizedBox(
-              height: h,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // faint orbit ring + glow dots behind the chips
-                  Positioned(
-                    left: w * 0.30,
-                    top: h * 0.08,
-                    child: Container(
-                      width: h * 0.84,
-                      height: h * 0.84,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: _goldB.withValues(alpha: 0.14),
+            final area = Size(w, h);
+            return Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerHover: (e) => _onPointer(e.localPosition, area),
+              onPointerDown: (e) => _onPointer(e.localPosition, area),
+              onPointerMove: (e) => _onPointer(e.localPosition, area),
+              child: SizedBox(
+                height: h,
+                child: AnimatedBuilder(
+                  animation: _c,
+                  builder: (_, __) {
+                    final pos = _positions(w, h);
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        // faint orbit ring + dots behind the chips
+                        Positioned(
+                          left: w * 0.30,
+                          top: h * 0.08,
+                          child: Container(
+                            width: h * 0.84,
+                            height: h * 0.84,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: _goldB.withValues(alpha: 0.14),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                  for (final d in const [
-                    (0.3, 0.2),
-                    (0.66, 0.55),
-                    (0.12, 0.55),
-                    (0.9, 0.3),
-                  ])
-                    Positioned(
-                      left: w * d.$1,
-                      top: h * d.$2,
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _goldB.withValues(alpha: 0.55),
-                        ),
-                      ),
-                    ),
-                  for (var i = 0; i < _skills.length; i++)
-                    Positioned(
-                      left: (_skills[i].$3 * w).clamp(0.0, w - 130),
-                      top: _skills[i].$4 * (h - 56),
-                      child: _Reveal(
-                        delayMs: i * 90,
-                        child: _FloatingChip(
-                          label: _skills[i].$1,
-                          size: _skills[i].$2,
-                          animation: _c,
-                          phase: i / _skills.length,
-                          amplitude: 5.0 + (i % 3) * 2.5,
-                        ),
-                      ),
-                    ),
-                ],
+                        for (final d in const [
+                          (0.3, 0.2),
+                          (0.66, 0.55),
+                          (0.12, 0.55),
+                          (0.9, 0.3),
+                        ])
+                          Positioned(
+                            left: w * d.$1,
+                            top: h * d.$2,
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _goldB.withValues(alpha: 0.55),
+                              ),
+                            ),
+                          ),
+                        for (var i = 0; i < _skills.length; i++)
+                          Positioned(
+                            left: pos[i].dx,
+                            top: pos[i].dy,
+                            child: _Reveal(
+                              delayMs: i * 90,
+                              child: _FloatingChip(
+                                label: _skills[i].$1,
+                                size: _skills[i].$2,
+                                rotation:
+                                    math.sin(
+                                          (_c.value + i / _skills.length) *
+                                              math.pi *
+                                              2,
+                                        ) *
+                                        0.03,
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
             );
           },
@@ -1732,15 +1846,11 @@ class _FloatingChip extends StatefulWidget {
   const _FloatingChip({
     required this.label,
     required this.size,
-    required this.animation,
-    required this.phase,
-    required this.amplitude,
+    required this.rotation,
   });
   final String label;
   final double size;
-  final Animation<double> animation;
-  final double phase;
-  final double amplitude;
+  final double rotation;
   @override
   State<_FloatingChip> createState() => _FloatingChipState();
 }
@@ -1753,21 +1863,13 @@ class _FloatingChipState extends State<_FloatingChip> {
     onExit: (_) => setState(() => _hover = false),
     child: GestureDetector(
       onTap: () => setState(() => _hover = !_hover),
-      child: AnimatedBuilder(
-        animation: widget.animation,
-        builder: (_, child) {
-          final a = (widget.animation.value + widget.phase) * math.pi * 2;
-          return Transform.translate(
-            offset: Offset(math.cos(a) * 3, math.sin(a) * widget.amplitude),
-            child: Transform.rotate(angle: math.sin(a) * 0.03, child: child),
-          );
-        },
+      child: Transform.rotate(
+        angle: widget.rotation,
         child: AnimatedScale(
           scale: _hover ? 1.18 : 1,
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutBack,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
+          child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFF14100A).withValues(alpha: 0.94),
@@ -1985,6 +2087,7 @@ class _ContactState extends State<_Contact>
             ),
           ),
           child: Stack(
+            alignment: Alignment.center,
             children: [
               // drifting gold glow inside the panel
               AnimatedBuilder(
@@ -2010,8 +2113,14 @@ class _ContactState extends State<_Contact>
                   horizontal: mobile ? 20 : 40,
                   vertical: mobile ? 34 : 44,
                 ),
-                child: Column(
-                  children: [
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 680),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
                     // photo in gold ring + open to work
                     Stack(
                       clipBehavior: Clip.none,
@@ -2118,9 +2227,13 @@ class _ContactState extends State<_Contact>
                     const SizedBox(height: 16),
                     Text(
                       'riazfahad952@gmail.com',
+                      textAlign: TextAlign.center,
                       style: _t(11.5, FontWeight.w700, const Color(0xFFFDE68A)),
                     ),
-                  ],
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
