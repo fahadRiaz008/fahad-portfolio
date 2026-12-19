@@ -91,7 +91,7 @@ class _Reveal extends StatelessWidget {
   );
 }
 
-/// Hover lift + gold glow (web); harmless on touch.
+/// Hover lift only (web) — no glow/light; harmless on touch.
 class _HoverLift extends StatefulWidget {
   const _HoverLift({required this.child});
   final Widget child;
@@ -109,18 +109,6 @@ class _HoverLiftState extends State<_HoverLift> {
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOut,
       transform: Matrix4.translationValues(0, _hover ? -5 : 0, 0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: _hover
-            ? [
-                BoxShadow(
-                  color: _goldA.withValues(alpha: 0.35),
-                  blurRadius: 34,
-                  offset: const Offset(0, 16),
-                ),
-              ]
-            : const [],
-      ),
       child: widget.child,
     ),
   );
@@ -1744,17 +1732,13 @@ class _FloatingChipState extends State<_FloatingChip> {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFF14100A).withValues(alpha: 0.94),
-              border: Border.all(
-                color: _goldB.withValues(alpha: _hover ? 0.95 : 0.55),
-              ),
+              border: Border.all(color: _goldB.withValues(alpha: 0.55)),
               borderRadius: BorderRadius.circular(99),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
-                  color: _hover
-                      ? _goldA.withValues(alpha: 0.45)
-                      : Colors.black54,
-                  blurRadius: _hover ? 30 : 22,
-                  offset: const Offset(0, 12),
+                  color: Colors.black54,
+                  blurRadius: 22,
+                  offset: Offset(0, 12),
                 ),
               ],
             ),
