@@ -450,7 +450,7 @@ class PortfolioData {
       },
       icon: Icons.devices_rounded,
       accentColor: AppColors.accentPurple,
-      liveUrl: "https://fahadriaz008.github.io/fahad-portfolio/",
+      liveUrl: "https://fahad-portfolio-547d5.web.app",
       githubUrl: "https://github.com/fahadRiaz008/fahad-portfolio",
     ),
     ProjectItem(
