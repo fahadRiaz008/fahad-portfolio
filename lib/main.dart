@@ -9,7 +9,8 @@ void main() {
 }
 
 class FahadPortfolioApp extends StatelessWidget {
-  const FahadPortfolioApp({super.key});
+  const FahadPortfolioApp({super.key, this.initialRoute});
+  final String? initialRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,16 @@ class FahadPortfolioApp extends StatelessWidget {
         useMaterial3: true,
       ),
       scrollBehavior: const AppScrollBehavior(),
-      home: const MoltenGoldHome(),
+      initialRoute: initialRoute ?? Uri.base.path,
+      onGenerateRoute: (settings) {
+        final slug = RegExp(
+          r'^/projects/(phintech|inventory|messmaster|chatflow)/?$',
+        ).firstMatch(settings.name ?? '')?.group(1);
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => MoltenGoldHome(initialProject: slug),
+        );
+      },
     );
   }
 }

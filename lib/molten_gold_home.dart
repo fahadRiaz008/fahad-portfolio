@@ -178,7 +178,8 @@ class _CountUp extends StatelessWidget {
 }
 
 class MoltenGoldHome extends StatefulWidget {
-  const MoltenGoldHome({super.key});
+  const MoltenGoldHome({super.key, this.initialProject});
+  final String? initialProject;
   @override
   State<MoltenGoldHome> createState() => _MoltenGoldHomeState();
 }
@@ -198,6 +199,18 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
     ])
       s: GlobalKey(),
   };
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialProject != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future.delayed(const Duration(milliseconds: 350), () {
+          if (mounted) _go('projects');
+        });
+      });
+    }
+  }
 
   void _go(String s) {
     final ctx = _keys[s]?.currentContext;
@@ -239,34 +252,25 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
       body: Stack(
         children: [
           Positioned.fill(child: _GoldGlows(scroll: _scroll)),
-          CustomScrollView(
+          SingleChildScrollView(
             controller: _scroll,
-            slivers: [
-              SliverToBoxAdapter(
-                child: _Nav(mobile: mobile, pad: pad, go: _go),
-              ),
-              SliverToBoxAdapter(
-                child: section('home', _Hero(mobile: mobile, go: _go)),
-              ),
-              const SliverToBoxAdapter(child: _Marquee()),
-              SliverToBoxAdapter(
-                child: section('stats', _Stats(mobile: mobile)),
-              ),
-              SliverToBoxAdapter(child: section('about', const _About())),
-              SliverToBoxAdapter(
-                child: section('education', const _Education()),
-              ),
-              SliverToBoxAdapter(
-                child: section('projects', _Projects(mobile: mobile)),
-              ),
-              SliverToBoxAdapter(child: section('skills', const _Skills())),
-              SliverToBoxAdapter(
-                child: section('experience', const _Experience()),
-              ),
-              SliverToBoxAdapter(child: section('resume', const _Resume())),
-              SliverToBoxAdapter(child: section('contact', const _Contact())),
-              SliverToBoxAdapter(
-                child: Padding(
+            child: Column(
+              children: [
+                _Nav(mobile: mobile, pad: pad, go: _go),
+                section('home', _Hero(mobile: mobile, go: _go)),
+                const _Marquee(),
+                section('stats', _Stats(mobile: mobile)),
+                section('about', const _About()),
+                section('education', const _Education()),
+                section(
+                  'projects',
+                  _Projects(mobile: mobile, initialSlug: widget.initialProject),
+                ),
+                section('skills', const _Skills()),
+                section('experience', const _Experience()),
+                section('resume', const _Resume()),
+                section('contact', const _Contact()),
+                Padding(
                   padding: EdgeInsets.fromLTRB(pad, 18, pad, mobile ? 96 : 34),
                   child: Text(
                     'Fahad Riaz · Software Engineer & Mobile App Developer',
@@ -274,8 +278,8 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
                     style: _t(11, FontWeight.w500, const Color(0xFF8A7C5C)),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (mobile)
             Positioned(
@@ -323,24 +327,27 @@ class _GoldGlowsState extends State<_GoldGlows>
     child: AnimatedBuilder(
       animation: Listenable.merge([_c, widget.scroll]),
       builder: (_, __) {
+        final mobile = MediaQuery.sizeOf(context).width < 760;
         final t = Curves.easeInOut.transform(_c.value);
-        final sy = widget.scroll.hasClients ? widget.scroll.offset : 0.0;
+        final sy = mobile
+            ? 0.0
+            : (widget.scroll.hasClients ? widget.scroll.offset : 0.0);
         return Stack(
           children: [
             Positioned(
               top: -160 + t * 70 - sy * 0.12,
               right: -120 - t * 60,
-              child: _blob(680, _goldA, 0.20),
+              child: _blob(680, _goldA, mobile ? 0.11 : 0.20),
             ),
             Positioned(
               top: 640 - t * 90 - sy * 0.06,
               left: -190 + t * 70,
-              child: _blob(620, _goldB, 0.09),
+              child: _blob(620, _goldB, mobile ? 0.05 : 0.09),
             ),
             Positioned(
               bottom: -220 + t * 60 + sy * 0.04,
               right: -80 - t * 50,
-              child: _blob(580, _goldA, 0.12),
+              child: _blob(580, _goldA, mobile ? 0.07 : 0.12),
             ),
           ],
         );
@@ -427,7 +434,11 @@ class _Glass extends StatelessWidget {
       border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
       borderRadius: BorderRadius.circular(20),
       boxShadow: const [
-        BoxShadow(color: Color(0x4D000000), blurRadius: 52, offset: Offset(0, 22)),
+        BoxShadow(
+          color: Color(0x4D000000),
+          blurRadius: 52,
+          offset: Offset(0, 22),
+        ),
       ],
     ),
     child: child,
@@ -696,11 +707,7 @@ class _OpenToWorkPillState extends State<_OpenToWorkPill>
           builder: (_, __) => Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _goldB,
-
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: _goldB),
           ),
         ),
         const SizedBox(width: 8),
@@ -843,6 +850,7 @@ class _ProfileState extends State<_Profile>
                             child: ClipOval(
                               child: Image.asset(
                                 'assets/images/profile.jpg',
+                                cacheWidth: 520,
                                 fit: BoxFit.cover,
                                 alignment: Alignment.topCenter,
                                 errorBuilder: (_, __, ___) => Container(
@@ -1309,8 +1317,9 @@ const _projects = [
 ];
 
 class _Projects extends StatefulWidget {
-  const _Projects({required this.mobile});
+  const _Projects({required this.mobile, this.initialSlug});
   final bool mobile;
+  final String? initialSlug;
   @override
   State<_Projects> createState() => _ProjectsState();
 }
@@ -1318,11 +1327,17 @@ class _Projects extends StatefulWidget {
 class _ProjectsState extends State<_Projects> {
   late final PageController _pc;
   int _index = 0;
+  static const _slugs = ['phintech', 'inventory', 'messmaster', 'chatflow'];
 
   @override
   void initState() {
     super.initState();
-    _pc = PageController(viewportFraction: widget.mobile ? 0.72 : 0.42);
+    final i = _slugs.indexOf(widget.initialSlug ?? '');
+    _index = i < 0 ? 0 : i;
+    _pc = PageController(
+      viewportFraction: widget.mobile ? 0.72 : 0.42,
+      initialPage: _index,
+    );
   }
 
   @override
@@ -1690,7 +1705,7 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
 
   /// Base scattered position + bobbing float + pointer parallax,
   /// then a separation pass so chips can never overlap each other.
-  List<Offset> _positions(double w, double h) {
+  List<Offset> _positions(double w, double h, {bool mobile = false}) {
     final pos = <Offset>[];
     for (var i = 0; i < _skills.length; i++) {
       final size = _chipSize(i);
@@ -1698,16 +1713,22 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
       final a = (_c.value + i / _skills.length) * math.pi * 2;
       final bob = Offset(
         math.cos(a) * 3,
-        math.sin(a) * (5.0 + (i % 3) * 2.5),
+        math.sin(a) * (5.0 + (i % 3) * 2.5) * (mobile ? 0.55 : 1),
       );
       final parallax = Offset(
-        _pointer.dx * 26 * depth,
-        _pointer.dy * 16 * depth,
+        _pointer.dx * (mobile ? 13 : 26) * depth,
+        _pointer.dy * (mobile ? 8 : 16) * depth,
       );
-      var x = (_skills[i].$3 * w).clamp(0.0, math.max(0.0, w - size.width)).toDouble();
+      var x = (_skills[i].$3 * w)
+          .clamp(0.0, math.max(0.0, w - size.width))
+          .toDouble();
       var y = _skills[i].$4 * (h - 56);
-      x = (x + bob.dx + parallax.dx).clamp(0.0, math.max(0.0, w - size.width)).toDouble();
-      y = (y + bob.dy + parallax.dy).clamp(0.0, math.max(0.0, h - size.height)).toDouble();
+      x = (x + bob.dx + parallax.dx)
+          .clamp(0.0, math.max(0.0, w - size.width))
+          .toDouble();
+      y = (y + bob.dy + parallax.dy)
+          .clamp(0.0, math.max(0.0, h - size.height))
+          .toDouble();
       pos.add(Offset(x, y));
     }
     // Separation: push overlapping chips apart (few relaxation passes).
@@ -1721,9 +1742,13 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
           final ri = Rect.fromLTWH(pos[i].dx, pos[i].dy, si.width, si.height);
           final rj = Rect.fromLTWH(pos[j].dx, pos[j].dy, sj.width, sj.height);
           final overlapX =
-              (ri.width + rj.width) / 2 + gap - (ri.center.dx - rj.center.dx).abs();
+              (ri.width + rj.width) / 2 +
+              gap -
+              (ri.center.dx - rj.center.dx).abs();
           final overlapY =
-              (ri.height + rj.height) / 2 + gap - (ri.center.dy - rj.center.dy).abs();
+              (ri.height + rj.height) / 2 +
+              gap -
+              (ri.center.dy - rj.center.dy).abs();
           if (overlapX > 0 && overlapY > 0) {
             moved = true;
             if (overlapX < overlapY) {
@@ -1773,7 +1798,7 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
                 child: AnimatedBuilder(
                   animation: _c,
                   builder: (_, __) {
-                    final pos = _positions(w, h);
+                    final pos = _positions(w, h, mobile: mobile);
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
@@ -1821,11 +1846,11 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
                                 size: _skills[i].$2,
                                 rotation:
                                     math.sin(
-                                          (_c.value + i / _skills.length) *
-                                              math.pi *
-                                              2,
-                                        ) *
-                                        0.03,
+                                      (_c.value + i / _skills.length) *
+                                          math.pi *
+                                          2,
+                                    ) *
+                                    0.03,
                               ),
                             ),
                           ),
@@ -2121,115 +2146,120 @@ class _ContactState extends State<_Contact>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                    // photo in gold ring + open to work
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 84,
-                          height: 84,
-                          padding: const EdgeInsets.all(3),
-                          decoration: const BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: SweepGradient(
-                              colors: [
-                                _goldB,
-                                _goldA,
-                                Color(0xFFFFF7CC),
-                                _goldB,
-                              ],
-                            ),
-                          ),
-                          child: ClipOval(
-                            child: Image.asset(
-                              'assets/images/profile.jpg',
-                              fit: BoxFit.cover,
-                              alignment: Alignment.topCenter,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: const Color(0xFF2B2110),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.person,
-                                  color: _goldB,
-                                  size: 36,
+                          // photo in gold ring + open to work
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                width: 84,
+                                height: 84,
+                                padding: const EdgeInsets.all(3),
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: SweepGradient(
+                                    colors: [
+                                      _goldB,
+                                      _goldA,
+                                      Color(0xFFFFF7CC),
+                                      _goldB,
+                                    ],
+                                  ),
+                                ),
+                                child: ClipOval(
+                                  child: Image.asset(
+                                    'assets/images/profile.jpg',
+                                    cacheWidth: 260,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      color: const Color(0xFF2B2110),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.person,
+                                        color: _goldB,
+                                        size: 36,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
+                              Positioned(
+                                right: -2,
+                                bottom: 2,
+                                child: Container(
+                                  width: 16,
+                                  height: 16,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: _goldB,
+                                    border: Border.all(color: _bg, width: 2.5),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          const _OpenToWorkPill(),
+                          const SizedBox(height: 18),
+                          Text(
+                            'Have an idea?',
+                            textAlign: TextAlign.center,
+                            style: _t(mobile ? 30 : 40, FontWeight.w900),
+                          ),
+                          _goldText(
+                            "Let's ship it together.",
+                            mobile ? 30 : 40,
+                            FontWeight.w900,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'A Flutter app, a full management system, or a role on your team — one message is enough to start.',
+                            textAlign: TextAlign.center,
+                            style: _t(
+                              13,
+                              FontWeight.w500,
+                              _muted,
+                            ).copyWith(height: 1.65),
+                          ),
+                          const SizedBox(height: 24),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              _GoldButton(
+                                '✉  Email me',
+                                onTap: () => UrlHelper.sendEmail(
+                                  toEmail: 'riazfahad952@gmail.com',
+                                ),
+                              ),
+                              _pill(
+                                Icons.work_outline,
+                                'LinkedIn',
+                                () => UrlHelper.launchCustomUrl(
+                                  'https://linkedin.com/in/fahad-riaz008',
+                                ),
+                              ),
+                              _pill(
+                                Icons.code,
+                                'GitHub',
+                                () => UrlHelper.launchCustomUrl(
+                                  'https://github.com/fahadRiaz008',
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'riazfahad952@gmail.com',
+                            textAlign: TextAlign.center,
+                            style: _t(
+                              11.5,
+                              FontWeight.w700,
+                              const Color(0xFFFDE68A),
                             ),
                           ),
-                        ),
-                        Positioned(
-                          right: -2,
-                          bottom: 2,
-                          child: Container(
-                            width: 16,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _goldB,
-                              border: Border.all(color: _bg, width: 2.5),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    const _OpenToWorkPill(),
-                    const SizedBox(height: 18),
-                    Text(
-                      'Have an idea?',
-                      textAlign: TextAlign.center,
-                      style: _t(mobile ? 30 : 40, FontWeight.w900),
-                    ),
-                    _goldText(
-                      "Let's ship it together.",
-                      mobile ? 30 : 40,
-                      FontWeight.w900,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'A Flutter app, a full management system, or a role on your team — one message is enough to start.',
-                      textAlign: TextAlign.center,
-                      style: _t(
-                        13,
-                        FontWeight.w500,
-                        _muted,
-                      ).copyWith(height: 1.65),
-                    ),
-                    const SizedBox(height: 24),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        _GoldButton(
-                          '✉  Email me',
-                          onTap: () => UrlHelper.sendEmail(
-                            toEmail: 'riazfahad952@gmail.com',
-                          ),
-                        ),
-                        _pill(
-                          Icons.work_outline,
-                          'LinkedIn',
-                          () => UrlHelper.launchCustomUrl(
-                            'https://linkedin.com/in/fahad-riaz008',
-                          ),
-                        ),
-                        _pill(
-                          Icons.code,
-                          'GitHub',
-                          () => UrlHelper.launchCustomUrl(
-                            'https://github.com/fahadRiaz008',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'riazfahad952@gmail.com',
-                      textAlign: TextAlign.center,
-                      style: _t(11.5, FontWeight.w700, const Color(0xFFFDE68A)),
-                    ),
                         ],
                       ),
                     ),

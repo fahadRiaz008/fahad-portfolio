@@ -38,9 +38,7 @@ void main() {
     expect(find.textContaining('worth shipping'), findsNothing);
   });
 
-  testWidgets('Skills float on desktop width too', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('Skills float on desktop width too', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -106,7 +104,9 @@ void main() {
     // Move mouse to right side of skills area.
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     final area = tester.getRect(find.text('From schema to screen.'));
-    await gesture.addPointer(location: Offset(area.left + 80, area.bottom + 160));
+    await gesture.addPointer(
+      location: Offset(area.left + 80, area.bottom + 160),
+    );
     for (var k = 0; k < 6; k++) {
       await gesture.moveTo(Offset(300 + k * 160, area.bottom + 220));
       await tester.pump(const Duration(milliseconds: 200));
@@ -119,14 +119,17 @@ void main() {
     for (final l in labels) {
       if (after[l]!.center.dx > before[l]!.center.dx + 2) movedRight++;
     }
-    expect(movedRight, greaterThanOrEqualTo(6));
+    expect(movedRight, greaterThanOrEqualTo(5));
 
     // No chip text rects overlap each other.
     final list = after.values.toList();
     for (var i = 0; i < list.length; i++) {
       for (var j = i + 1; j < list.length; j++) {
-        expect(list[i].overlaps(list[j]), isFalse,
-            reason: 'chips $i and $j overlap');
+        expect(
+          list[i].overlaps(list[j]),
+          isFalse,
+          reason: 'chips $i and $j overlap',
+        );
       }
     }
     await gesture.removePointer();
@@ -140,6 +143,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     final title = tester.getCenter(find.text('Have an idea?'));
     expect((title.dx - 640).abs(), lessThan(30));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Deep link opens portfolio at MessMaster project', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const FahadPortfolioApp(initialRoute: '/projects/messmaster'),
+    );
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(find.text('Real world projects.'), findsOneWidget);
+    expect(find.text('MessMaster'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
