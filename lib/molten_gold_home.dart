@@ -20,6 +20,161 @@ Widget _goldText(String text, double size, FontWeight w) => ShaderMask(
   child: Text(text, style: _t(size, w, Colors.white)),
 );
 
+/// Fires [builder] with true once the widget scrolls into view.
+class _VisibilityTrigger extends StatefulWidget {
+  const _VisibilityTrigger({required this.builder});
+  final Widget Function(bool visible) builder;
+  @override
+  State<_VisibilityTrigger> createState() => _VisibilityTriggerState();
+}
+
+class _VisibilityTriggerState extends State<_VisibilityTrigger> {
+  bool _visible = false;
+  ScrollPosition? _pos;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (pos != _pos) {
+      _pos?.removeListener(_check);
+      _pos = pos;
+      _pos?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_visible || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final vh = MediaQuery.sizeOf(context).height;
+    if (top < vh * 0.92) setState(() => _visible = true);
+  }
+
+  @override
+  void dispose() {
+    _pos?.removeListener(_check);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_visible);
+}
+
+/// Scroll-reveal entrance: fade + rise, with optional stagger delay.
+class _Reveal extends StatelessWidget {
+  const _Reveal({required this.child, this.delayMs = 0});
+  final Widget child;
+  final int delayMs;
+  @override
+  Widget build(BuildContext context) => _VisibilityTrigger(
+    builder: (visible) => TweenAnimationBuilder<double>(
+      tween: Tween(end: visible ? 1 : 0),
+      duration: Duration(milliseconds: 750 + delayMs),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, child) {
+        final t = delayMs == 0
+            ? v
+            : ((v * (750 + delayMs) - delayMs) / 750).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 30 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    ),
+  );
+}
+
+/// Hover lift + gold glow (web); harmless on touch.
+class _HoverLift extends StatefulWidget {
+  const _HoverLift({required this.child});
+  final Widget child;
+  @override
+  State<_HoverLift> createState() => _HoverLiftState();
+}
+
+class _HoverLiftState extends State<_HoverLift> {
+  bool _hover = false;
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _hover = true),
+    onExit: (_) => setState(() => _hover = false),
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOut,
+      transform: Matrix4.translationValues(0, _hover ? -5 : 0, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: _hover
+            ? [
+                BoxShadow(
+                  color: _goldA.withValues(alpha: 0.35),
+                  blurRadius: 34,
+                  offset: const Offset(0, 16),
+                ),
+              ]
+            : const [],
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
+/// Vertical timeline line that draws itself when scrolled into view.
+class _DrawLine extends StatelessWidget {
+  const _DrawLine();
+  @override
+  Widget build(BuildContext context) => _VisibilityTrigger(
+    builder: (visible) => TweenAnimationBuilder<double>(
+      tween: Tween(end: visible ? 1 : 0),
+      duration: const Duration(milliseconds: 1600),
+      curve: Curves.easeInOutCubic,
+      builder: (_, v, __) => LayoutBuilder(
+        builder: (_, c) => Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            width: 2,
+            height: c.maxHeight * v,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [_goldB, _goldA, _goldA.withValues(alpha: 0.35)],
+              ),
+              borderRadius: BorderRadius.circular(99),
+              boxShadow: [
+                BoxShadow(color: _goldB.withValues(alpha: 0.5), blurRadius: 8),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Counts up to [value] when scrolled into view.
+class _CountUp extends StatelessWidget {
+  const _CountUp(this.value);
+  final double value;
+  @override
+  Widget build(BuildContext context) => _VisibilityTrigger(
+    builder: (visible) => TweenAnimationBuilder<double>(
+      tween: Tween(end: visible ? value : 0),
+      duration: const Duration(milliseconds: 1500),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, __) =>
+          _goldText(v.toStringAsFixed(2), 20, FontWeight.w900),
+    ),
+  );
+}
+
 class MoltenGoldHome extends StatefulWidget {
   const MoltenGoldHome({super.key});
   @override
@@ -72,7 +227,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
-          child: child,
+          child: _Reveal(child: child),
         ),
       ),
     );
@@ -81,7 +236,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
       backgroundColor: _bg,
       body: Stack(
         children: [
-          const Positioned.fill(child: _GoldGlows()),
+          Positioned.fill(child: _GoldGlows(scroll: _scroll)),
           CustomScrollView(
             controller: _scroll,
             slivers: [
@@ -91,6 +246,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
               SliverToBoxAdapter(
                 child: section('home', _Hero(mobile: mobile, go: _go)),
               ),
+              const SliverToBoxAdapter(child: _Marquee()),
               SliverToBoxAdapter(
                 child: section('stats', _Stats(mobile: mobile)),
               ),
@@ -132,43 +288,134 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
   }
 }
 
-class _GoldGlows extends StatelessWidget {
-  const _GoldGlows();
+class _GoldGlows extends StatefulWidget {
+  const _GoldGlows({required this.scroll});
+  final ScrollController scroll;
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Stack(
-      children: [
-        Positioned(
-          top: -160,
-          right: -120,
-          child: Container(
-            width: 460,
-            height: 460,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [_goldA.withValues(alpha: 0.34), Colors.transparent],
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 720,
-          left: -180,
-          child: Container(
-            width: 420,
-            height: 420,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [_goldB.withValues(alpha: 0.13), Colors.transparent],
-              ),
-            ),
-          ),
-        ),
-      ],
+  State<_GoldGlows> createState() => _GoldGlowsState();
+}
+
+class _GoldGlowsState extends State<_GoldGlows>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 16),
+  )..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _blob(double size, Color color, double alpha) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: RadialGradient(
+        colors: [
+          color.withValues(alpha: alpha),
+          Colors.transparent,
+        ],
+      ),
     ),
   );
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: Listenable.merge([_c, widget.scroll]),
+      builder: (_, __) {
+        final t = Curves.easeInOut.transform(_c.value);
+        final sy = widget.scroll.hasClients ? widget.scroll.offset : 0.0;
+        return Stack(
+          children: [
+            Positioned(
+              top: -160 + t * 70 - sy * 0.12,
+              right: -120 - t * 60,
+              child: _blob(480, _goldA, 0.34),
+            ),
+            Positioned(
+              top: 640 - t * 90 - sy * 0.06,
+              left: -190 + t * 70,
+              child: _blob(440, _goldB, 0.13),
+            ),
+            Positioned(
+              bottom: -220 + t * 60 + sy * 0.04,
+              right: -80 - t * 50,
+              child: _blob(420, _goldA, 0.18),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// Slow gold marquee strip, like the reference portfolio's inner motion.
+class _Marquee extends StatefulWidget {
+  const _Marquee();
+  @override
+  State<_Marquee> createState() => _MarqueeState();
+}
+
+class _MarqueeState extends State<_Marquee>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 26),
+  )..repeat();
+  static const _text =
+      'FLUTTER  ✦  SUPABASE  ✦  FIREBASE  ✦  DART  ✦  GETX  ✦  POSTGRESQL  ✦  REST APIS  ✦  ';
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _t(
+      13,
+      FontWeight.w900,
+      _goldB.withValues(alpha: 0.75),
+    ).copyWith(letterSpacing: 3);
+    return Container(
+      margin: const EdgeInsets.only(top: 26),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: _goldB.withValues(alpha: 0.22)),
+        ),
+        color: _goldB.withValues(alpha: 0.03),
+      ),
+      child: SizedBox(
+        height: 20,
+        child: ClipRect(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (_, __) => Transform.translate(
+              offset: Offset(-_c.value * 980, 0),
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                maxWidth: double.infinity,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      SizedBox(
+                        width: 980,
+                        child: Text(_text, style: style, softWrap: false),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Glass extends StatelessWidget {
@@ -209,8 +456,27 @@ class _SectionTitle extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       _Eyebrow(eyebrow),
-      Text(title, style: _t(28, FontWeight.w800)),
-      const SizedBox(height: 16),
+      Text(title, style: _t(32, FontWeight.w800)),
+      const SizedBox(height: 10),
+      _VisibilityTrigger(
+        builder: (visible) => TweenAnimationBuilder<double>(
+          tween: Tween(end: visible ? 72 : 0),
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.easeOutCubic,
+          builder: (_, w, __) => Container(
+            width: w,
+            height: 3,
+            decoration: BoxDecoration(
+              gradient: _goldGrad,
+              borderRadius: BorderRadius.circular(99),
+              boxShadow: [
+                BoxShadow(color: _goldB.withValues(alpha: 0.6), blurRadius: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(height: 18),
     ],
   );
 }
@@ -724,16 +990,21 @@ class _StatsState extends State<_Stats> {
     ('A+', 'Final Year Project · MessMaster'),
   ];
 
-  Widget _card((String, String) it) => _Glass(
-    padding: const EdgeInsets.all(15),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _goldText(it.$1, 20, FontWeight.w900),
-        const SizedBox(height: 4),
-        Text(it.$2, style: _t(11, FontWeight.w500, _muted)),
-      ],
+  Widget _card((String, String) it) => _HoverLift(
+    child: _Glass(
+      padding: const EdgeInsets.all(15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (it.$1 == '3.38')
+            const _CountUp(3.38)
+          else
+            _goldText(it.$1, 20, FontWeight.w900),
+          const SizedBox(height: 4),
+          Text(it.$2, style: _t(11, FontWeight.w500, _muted)),
+        ],
+      ),
     ),
   );
 
@@ -744,7 +1015,12 @@ class _StatsState extends State<_Stats> {
         children: [
           for (var i = 0; i < _items.length; i++) ...[
             if (i > 0) const SizedBox(width: 12),
-            Expanded(child: SizedBox(height: 104, child: _card(_items[i]))),
+            Expanded(
+              child: _Reveal(
+                delayMs: i * 120,
+                child: SizedBox(height: 104, child: _card(_items[i])),
+              ),
+            ),
           ],
         ],
       );
@@ -791,15 +1067,17 @@ class _About extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const _SectionTitle('About', 'Real systems, shipped.'),
-      _Glass(
-        padding: const EdgeInsets.all(20),
-        child: Text(
-          'I build complete Flutter systems — mobile, web and backend — and ship them live. From a school LMS with three dashboards and PDF fee bills, to inventory pipelines and a hostel mess system graded A+ as my Final Year Project, my work runs in the real world, not just in demos. Government-certified Flutter developer (PSDI), BS Software Engineering, University of Gujrat.',
-          style: _t(
-            13.5,
-            FontWeight.w500,
-            const Color(0xFFE7DFCA),
-          ).copyWith(height: 1.75),
+      _HoverLift(
+        child: _Glass(
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            'I build complete Flutter systems — mobile, web and backend — and ship them live. From a school LMS with three dashboards and PDF fee bills, to inventory pipelines and a hostel mess system graded A+ as my Final Year Project, my work runs in the real world, not just in demos. Government-certified Flutter developer (PSDI), BS Software Engineering, University of Gujrat.',
+            style: _t(
+              13.5,
+              FontWeight.w500,
+              const Color(0xFFE7DFCA),
+            ).copyWith(height: 1.75),
+          ),
         ),
       ),
     ],
@@ -858,29 +1136,17 @@ class _Education extends StatelessWidget {
       ),
       Stack(
         children: [
-          Positioned(
-            left: 5,
-            top: 10,
-            bottom: 10,
-            child: Container(
-              width: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [_goldB, _goldA, _goldA.withValues(alpha: 0.25)],
-                ),
-                borderRadius: BorderRadius.circular(99),
-              ),
-            ),
-          ),
+          const Positioned(left: 5, top: 10, bottom: 10, child: _DrawLine()),
           Padding(
             padding: const EdgeInsets.only(left: 28),
             child: Column(
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(height: 14),
-                  _eduCard(_items[i]),
+                  _Reveal(
+                    delayMs: i * 130,
+                    child: _HoverLift(child: _eduCard(_items[i])),
+                  ),
                 ],
               ],
             ),
@@ -1137,7 +1403,27 @@ class _ProjectsState extends State<_Projects> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _flowButton('‹ Pichla', () => _move(-1)),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
+          for (var i = 0; i < _projects.length; i++)
+            GestureDetector(
+              onTap: () => _pc.animateToPage(
+                i,
+                duration: const Duration(milliseconds: 550),
+                curve: Curves.easeInOutCubic,
+              ),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                width: i == _index ? 22 : 8,
+                height: 8,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  gradient: i == _index ? _goldGrad : null,
+                  color: i == _index ? null : _goldB.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+          const SizedBox(width: 16),
           _flowButton('Agla ›', () => _move(1)),
         ],
       ),
@@ -1179,14 +1465,22 @@ class _ProjectCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [Color(0xFF2B2110), Color(0xFF14100A)],
           ),
-          border: Border.all(color: _goldB.withValues(alpha: 0.55)),
+          border: Border.all(
+            color: _goldB.withValues(alpha: active ? 0.85 : 0.45),
+          ),
           borderRadius: BorderRadius.circular(28),
-          boxShadow: const [
-            BoxShadow(
+          boxShadow: [
+            const BoxShadow(
               color: Colors.black54,
               blurRadius: 36,
               offset: Offset(0, 22),
             ),
+            if (active)
+              BoxShadow(
+                color: _goldA.withValues(alpha: 0.4),
+                blurRadius: 44,
+                offset: const Offset(0, 18),
+              ),
           ],
         ),
         child: Container(
@@ -1306,16 +1600,19 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: const Duration(seconds: 9),
   )..repeat();
+
+  // label, font size, x fraction, y fraction — scattered like the mockup,
+  // deliberately not a uniform grid.
   static const _skills = [
-    ('Flutter', 17.0),
-    ('Dart', 14.0),
-    ('Supabase', 16.0),
-    ('Firebase', 15.0),
-    ('GetX', 13.0),
-    ('PostgreSQL', 13.0),
-    ('REST APIs', 13.0),
-    ('GitHub', 14.0),
-    ('DSA · OOP', 13.0),
+    ('Flutter', 20.0, 0.04, 0.06),
+    ('Supabase', 18.0, 0.42, 0.0),
+    ('Firebase', 17.0, 0.74, 0.10),
+    ('Dart', 15.0, 0.16, 0.38),
+    ('GetX', 13.0, 0.55, 0.34),
+    ('PostgreSQL', 14.0, 0.78, 0.46),
+    ('REST APIs', 13.0, 0.06, 0.72),
+    ('GitHub', 15.0, 0.40, 0.66),
+    ('DSA · OOP', 13.0, 0.70, 0.80),
   ];
 
   @override
@@ -1325,28 +1622,83 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const _SectionTitle('Skills · Floating', 'From schema to screen.'),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 16,
-          children: [
-            for (var i = 0; i < _skills.length; i++)
-              _FloatingChip(
-                label: _skills[i].$1,
-                size: _skills[i].$2,
-                animation: _c,
-                phase: i / _skills.length,
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Skills · Floating', 'From schema to screen.'),
+        LayoutBuilder(
+          builder: (_, c) {
+            final w = c.maxWidth;
+            final h = mobile ? 400.0 : 350.0;
+            return SizedBox(
+              height: h,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // faint orbit ring + glow dots behind the chips
+                  Positioned(
+                    left: w * 0.30,
+                    top: h * 0.08,
+                    child: Container(
+                      width: h * 0.84,
+                      height: h * 0.84,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: _goldB.withValues(alpha: 0.14),
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final d in const [
+                    (0.3, 0.2),
+                    (0.66, 0.55),
+                    (0.12, 0.55),
+                    (0.9, 0.3),
+                  ])
+                    Positioned(
+                      left: w * d.$1,
+                      top: h * d.$2,
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _goldB.withValues(alpha: 0.55),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _goldB.withValues(alpha: 0.7),
+                              blurRadius: 10,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  for (var i = 0; i < _skills.length; i++)
+                    Positioned(
+                      left: (_skills[i].$3 * w).clamp(0.0, w - 130),
+                      top: _skills[i].$4 * (h - 56),
+                      child: _Reveal(
+                        delayMs: i * 90,
+                        child: _FloatingChip(
+                          label: _skills[i].$1,
+                          size: _skills[i].$2,
+                          animation: _c,
+                          phase: i / _skills.length,
+                          amplitude: 5.0 + (i % 3) * 2.5,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-          ],
+            );
+          },
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _FloatingChip extends StatefulWidget {
@@ -1355,11 +1707,13 @@ class _FloatingChip extends StatefulWidget {
     required this.size,
     required this.animation,
     required this.phase,
+    required this.amplitude,
   });
   final String label;
   final double size;
   final Animation<double> animation;
   final double phase;
+  final double amplitude;
   @override
   State<_FloatingChip> createState() => _FloatingChipState();
 }
@@ -1370,35 +1724,44 @@ class _FloatingChipState extends State<_FloatingChip> {
   Widget build(BuildContext context) => MouseRegion(
     onEnter: (_) => setState(() => _hover = true),
     onExit: (_) => setState(() => _hover = false),
-    child: AnimatedBuilder(
-      animation: widget.animation,
-      builder: (_, child) => Transform.translate(
-        offset: Offset(
-          0,
-          math.sin((widget.animation.value + widget.phase) * math.pi * 2) * 6,
-        ),
-        child: child,
-      ),
-      child: AnimatedScale(
-        scale: _hover ? 1.16 : 1,
-        duration: const Duration(milliseconds: 220),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
-          decoration: BoxDecoration(
-            color: const Color(0xFF14100A).withValues(alpha: 0.92),
-            border: Border.all(color: _goldB.withValues(alpha: 0.55)),
-            borderRadius: BorderRadius.circular(99),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black54,
-                blurRadius: 22,
-                offset: Offset(0, 12),
+    child: GestureDetector(
+      onTap: () => setState(() => _hover = !_hover),
+      child: AnimatedBuilder(
+        animation: widget.animation,
+        builder: (_, child) {
+          final a = (widget.animation.value + widget.phase) * math.pi * 2;
+          return Transform.translate(
+            offset: Offset(math.cos(a) * 3, math.sin(a) * widget.amplitude),
+            child: Transform.rotate(angle: math.sin(a) * 0.03, child: child),
+          );
+        },
+        child: AnimatedScale(
+          scale: _hover ? 1.18 : 1,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF14100A).withValues(alpha: 0.94),
+              border: Border.all(
+                color: _goldB.withValues(alpha: _hover ? 0.95 : 0.55),
               ),
-            ],
-          ),
-          child: Text(
-            widget.label,
-            style: _t(widget.size, FontWeight.w900, const Color(0xFFFDE68A)),
+              borderRadius: BorderRadius.circular(99),
+              boxShadow: [
+                BoxShadow(
+                  color: _hover
+                      ? _goldA.withValues(alpha: 0.45)
+                      : Colors.black54,
+                  blurRadius: _hover ? 30 : 22,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Text(
+              widget.label,
+              style: _t(widget.size, FontWeight.w900, const Color(0xFFFDE68A)),
+            ),
           ),
         ),
       ),
@@ -1433,12 +1796,7 @@ class _Experience extends StatelessWidget {
       const _SectionTitle('Experience', 'Professional journey.'),
       Stack(
         children: [
-          Positioned(
-            left: 5,
-            top: 8,
-            bottom: 8,
-            child: Container(width: 2, color: _goldB.withValues(alpha: 0.4)),
-          ),
+          const Positioned(left: 5, top: 8, bottom: 8, child: _DrawLine()),
           Padding(
             padding: const EdgeInsets.only(left: 26),
             child: Column(
@@ -1446,48 +1804,51 @@ class _Experience extends StatelessWidget {
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(height: 20),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _items[i].$1,
-                            style: _t(10.5, FontWeight.w900, _goldB),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(_items[i].$2, style: _t(15, FontWeight.w800)),
-                          const SizedBox(height: 3),
-                          Text(
-                            _items[i].$3,
-                            style: _t(
-                              12,
-                              FontWeight.w500,
-                              _muted,
-                            ).copyWith(height: 1.55),
-                          ),
-                        ],
-                      ),
-                      Positioned(
-                        left: -26,
-                        top: 4,
-                        child: Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _goldB,
-                            boxShadow: [
-                              BoxShadow(
-                                color: _goldB.withValues(alpha: 0.7),
-                                blurRadius: 12,
-                              ),
-                            ],
+                  _Reveal(
+                    delayMs: i * 130,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _items[i].$1,
+                              style: _t(10.5, FontWeight.w900, _goldB),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(_items[i].$2, style: _t(15, FontWeight.w800)),
+                            const SizedBox(height: 3),
+                            Text(
+                              _items[i].$3,
+                              style: _t(
+                                12,
+                                FontWeight.w500,
+                                _muted,
+                              ).copyWith(height: 1.55),
+                            ),
+                          ],
+                        ),
+                        Positioned(
+                          left: -26,
+                          top: 4,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _goldB,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _goldB.withValues(alpha: 0.7),
+                                  blurRadius: 12,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ],
@@ -1506,89 +1867,269 @@ class _Resume extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       const _SectionTitle('Resume', 'One page, everything.'),
-      _Glass(
-        padding: const EdgeInsets.all(18),
-        child: Wrap(
-          spacing: 16,
-          runSpacing: 14,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Fahad_Riaz_Resume.pdf', style: _t(15, FontWeight.w800)),
-                const SizedBox(height: 3),
-                Text(
-                  'Software Engineer & Mobile App Developer · Flutter · Supabase · Firebase',
-                  style: _t(11.5, FontWeight.w500, _muted),
-                ),
-              ],
-            ),
-            _GoldButton('Download ↓', onTap: () => UrlHelper.downloadResume()),
-          ],
+      _HoverLift(
+        child: _Glass(
+          padding: const EdgeInsets.all(18),
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 14,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('Fahad_Riaz_Resume.pdf', style: _t(15, FontWeight.w800)),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Software Engineer & Mobile App Developer · Flutter · Supabase · Firebase',
+                    style: _t(11.5, FontWeight.w500, _muted),
+                  ),
+                ],
+              ),
+              _GoldButton(
+                'Download ↓',
+                onTap: () => UrlHelper.downloadResume(),
+              ),
+            ],
+          ),
         ),
       ),
     ],
   );
 }
 
-class _Contact extends StatelessWidget {
+class _Contact extends StatefulWidget {
   const _Contact();
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 30),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: [
-          _goldA.withValues(alpha: 0.28),
-          _goldB.withValues(alpha: 0.16),
-        ],
+  State<_Contact> createState() => _ContactState();
+}
+
+class _ContactState extends State<_Contact>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 12),
+  )..repeat(reverse: true);
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Widget _pill(IconData icon, String label, VoidCallback onTap) => _HoverLift(
+    child: OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 16, color: _goldB),
+      label: Text(label, style: _t(12.5, FontWeight.w800)),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: _ink,
+        side: BorderSide(color: _goldB.withValues(alpha: 0.5)),
+        backgroundColor: Colors.white.withValues(alpha: 0.05),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
       ),
-      border: Border.all(color: _goldB.withValues(alpha: 0.45)),
-      borderRadius: BorderRadius.circular(24),
-    ),
-    child: Column(
-      children: [
-        const _Eyebrow('Contact'),
-        Text(
-          "Let's build something\nworth shipping.",
-          textAlign: TextAlign.center,
-          style: _t(29, FontWeight.w900),
-        ),
-        const SizedBox(height: 18),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          alignment: WrapAlignment.center,
-          children: [
-            _GoldButton(
-              'Email',
-              onTap: () =>
-                  UrlHelper.sendEmail(toEmail: 'riazfahad952@gmail.com'),
-            ),
-            _GhostButton(
-              'LinkedIn',
-              onTap: () => UrlHelper.launchCustomUrl(
-                'https://linkedin.com/in/fahad-riaz008',
-              ),
-            ),
-            _GhostButton(
-              'GitHub',
-              onTap: () =>
-                  UrlHelper.launchCustomUrl('https://github.com/fahadRiaz008'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'riazfahad952@gmail.com',
-          style: _t(11.5, FontWeight.w600, _muted),
-        ),
-      ],
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(1.6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            _goldB.withValues(alpha: 0.85),
+            _goldA.withValues(alpha: 0.35),
+            _goldB.withValues(alpha: 0.65),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [
+          BoxShadow(
+            color: _goldA.withValues(alpha: 0.32),
+            blurRadius: 48,
+            offset: const Offset(0, 24),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28.5),
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1C1509), Color(0xFF0D0B07)],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // drifting gold glow inside the panel
+              AnimatedBuilder(
+                animation: _c,
+                builder: (_, __) {
+                  final t = Curves.easeInOut.transform(_c.value);
+                  return Positioned(
+                    top: -140 + t * 50,
+                    right: -90 - t * 70,
+                    child: Container(
+                      width: 340,
+                      height: 340,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            _goldB.withValues(alpha: 0.26),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: mobile ? 20 : 40,
+                  vertical: mobile ? 34 : 44,
+                ),
+                child: Column(
+                  children: [
+                    // photo in gold ring + open to work
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 84,
+                          height: 84,
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: SweepGradient(
+                              colors: [
+                                _goldB,
+                                _goldA,
+                                Color(0xFFFFF7CC),
+                                _goldB,
+                              ],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x66D97706),
+                                blurRadius: 30,
+                                offset: Offset(0, 12),
+                              ),
+                            ],
+                          ),
+                          child: ClipOval(
+                            child: Image.asset(
+                              'assets/images/profile.jpg',
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: const Color(0xFF2B2110),
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.person,
+                                  color: _goldB,
+                                  size: 36,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: -2,
+                          bottom: 2,
+                          child: Container(
+                            width: 16,
+                            height: 16,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _goldB,
+                              border: Border.all(color: _bg, width: 2.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _goldB.withValues(alpha: 0.8),
+                                  blurRadius: 10,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const _OpenToWorkPill(),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Have an idea?',
+                      textAlign: TextAlign.center,
+                      style: _t(mobile ? 30 : 40, FontWeight.w900),
+                    ),
+                    _goldText(
+                      "Let's ship it together.",
+                      mobile ? 30 : 40,
+                      FontWeight.w900,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'A Flutter app, a full management system, or a role on your team — one message is enough to start.',
+                      textAlign: TextAlign.center,
+                      style: _t(
+                        13,
+                        FontWeight.w500,
+                        _muted,
+                      ).copyWith(height: 1.65),
+                    ),
+                    const SizedBox(height: 24),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        _GoldButton(
+                          '✉  Email me',
+                          onTap: () => UrlHelper.sendEmail(
+                            toEmail: 'riazfahad952@gmail.com',
+                          ),
+                        ),
+                        _pill(
+                          Icons.work_outline,
+                          'LinkedIn',
+                          () => UrlHelper.launchCustomUrl(
+                            'https://linkedin.com/in/fahad-riaz008',
+                          ),
+                        ),
+                        _pill(
+                          Icons.code,
+                          'GitHub',
+                          () => UrlHelper.launchCustomUrl(
+                            'https://github.com/fahadRiaz008',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'riazfahad952@gmail.com',
+                      style: _t(11.5, FontWeight.w700, const Color(0xFFFDE68A)),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _BottomNav extends StatelessWidget {

@@ -1,11 +1,11 @@
 {
-    "name": "portfolio",
-    "short_name": "portfolio",
+    "name": "Fahad Riaz — Portfolio",
+    "short_name": "Fahad Riaz",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A0A08",
+    "theme_color": "#0A0A08",
+    "description": "Flutter systems shipped live — mobile, web and backend, with Supabase and Firebase. Open to Work.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
