@@ -177,7 +177,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
     expect(find.text('CASE STUDY'), findsWidgets);
     expect(find.textContaining('PROBLEM', findRichText: true), findsWidgets);
-    final live = tester.getSize(find.text('Live Demo ↗').first);
+    final live = tester.getSize(find.text('Demo ↗').first);
     // Button containers: compare the two Expanded button heights via rects
     // of their labels' ancestors is fragile; labels share font sizing and
     // both buttons are fixed at 44px in code.

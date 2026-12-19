@@ -1,10 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'molten_gold_home.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Decode the hero photo BEFORE the first frame (the HTML splash covers
+  // this), so the ring + pic are already moving when the splash fades —
+  // no empty-ring lag. Timeout so a slow asset can never hang startup.
+  final stream = const AssetImage(
+    'assets/images/profile.webp',
+  ).resolve(ImageConfiguration.empty);
+  final decoded = Completer<void>();
+  final listener = ImageStreamListener(
+    (_, __) {
+      if (!decoded.isCompleted) decoded.complete();
+    },
+    onError: (_, __) {
+      if (!decoded.isCompleted) decoded.complete();
+    },
+  );
+  stream.addListener(listener);
+  await decoded.future.timeout(
+    const Duration(milliseconds: 900),
+    onTimeout: () {},
+  );
+  stream.removeListener(listener);
   runApp(const FahadPortfolioApp());
 }
 

@@ -202,6 +202,10 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
   };
 
   bool _precached = false;
+  // Below-fold sections build one frame after the hero, so the first frame
+  // (nav + hero ring/pic) is light and animates immediately instead of
+  // competing with the whole page building at once on phones.
+  bool _belowReady = false;
 
   @override
   void didChangeDependencies() {
@@ -217,6 +221,13 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialProject != null) {
+      _belowReady = true; // deep link: projects must exist immediately
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _belowReady = true);
+      });
+    }
     if (widget.initialProject != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Future.delayed(const Duration(milliseconds: 350), () {
@@ -249,14 +260,14 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
     final w = MediaQuery.sizeOf(context).width;
     final mobile = w < 760;
     final pad = mobile ? 16.0 : math.min(72.0, w * 0.07);
-    Widget section(String key, Widget child) => Container(
+    Widget section(String key, Widget child, {bool reveal = true}) => Container(
       key: _keys[key],
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(pad, 34, pad, 10),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
-          child: _Reveal(child: child),
+          child: reveal ? _Reveal(child: child) : child,
         ),
       ),
     );
@@ -271,19 +282,24 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
             child: Column(
               children: [
                 _Nav(mobile: mobile, pad: pad, go: _go),
-                section('home', _Hero(mobile: mobile, go: _go)),
+                section('home', _Hero(mobile: mobile, go: _go), reveal: false),
                 const _Marquee(),
-                section('stats', _Stats(mobile: mobile)),
-                section('about', const _About()),
-                section('education', const _Education()),
-                section(
-                  'projects',
-                  _Projects(mobile: mobile, initialSlug: widget.initialProject),
-                ),
-                section('skills', const _Skills()),
-                section('experience', const _Experience()),
-                section('resume', const _Resume()),
-                section('contact', const _Contact()),
+                if (_belowReady) ...[
+                  section('stats', _Stats(mobile: mobile)),
+                  section('about', const _About()),
+                  section('education', const _Education()),
+                  section(
+                    'projects',
+                    _Projects(
+                      mobile: mobile,
+                      initialSlug: widget.initialProject,
+                    ),
+                  ),
+                  section('skills', const _Skills()),
+                  section('experience', const _Experience()),
+                  section('resume', const _Resume()),
+                  section('contact', const _Contact()),
+                ],
                 Padding(
                   padding: EdgeInsets.fromLTRB(pad, 18, pad, mobile ? 96 : 34),
                   child: Text(
@@ -508,12 +524,12 @@ class _Nav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const links = [
-      ('About', 'about'),
-      ('Education', 'education'),
-      ('Skills', 'skills'),
-      ('Projects', 'projects'),
-      ('Experience', 'experience'),
-      ('Resume', 'resume'),
+      ('About', 'about', Icons.person_outline_rounded),
+      ('Education', 'education', Icons.school_outlined),
+      ('Skills', 'skills', Icons.bolt_outlined),
+      ('Projects', 'projects', Icons.work_outline_rounded),
+      ('Experience', 'experience', Icons.timeline_rounded),
+      ('Resume', 'resume', Icons.description_outlined),
     ];
     return Padding(
       padding: EdgeInsets.fromLTRB(pad, 14, pad, 4),
@@ -542,11 +558,16 @@ class _Nav extends StatelessWidget {
                 const Spacer(),
                 if (!mobile)
                   for (final l in links)
-                    TextButton(
-                      onPressed: () => go(l.$2),
-                      child: Text(
-                        l.$1,
-                        style: _t(12, FontWeight.w600, const Color(0xFFCFD2DC)),
+                    Tooltip(
+                      message: l.$1,
+                      child: IconButton(
+                        onPressed: () => go(l.$2),
+                        icon: Icon(l.$3, size: 21),
+                        color: const Color(0xFFCFD2DC),
+                        hoverColor: _goldB.withValues(alpha: 0.14),
+                        splashColor: _goldB.withValues(alpha: 0.2),
+                        tooltip: l.$1,
+                        visualDensity: VisualDensity.compact,
                       ),
                     ),
                 const SizedBox(width: 6),
@@ -589,13 +610,15 @@ class _GoldButton extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: small ? 15 : 20,
+            horizontal: small ? 10 : 20,
             vertical: small ? 9 : 13,
           ),
           child: Center(
             widthFactor: 1,
             child: Text(
               label,
+              maxLines: 1,
+              softWrap: false,
               style: _t(
                 small ? 12 : 13,
                 FontWeight.w900,
@@ -1432,7 +1455,7 @@ class _ProjectsState extends State<_Projects> {
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _flowButton('‹ Pichla', () => _move(-1)),
+          _flowButton('‹ Previous', () => _move(-1)),
           const SizedBox(width: 16),
           for (var i = 0; i < _projects.length; i++)
             GestureDetector(
@@ -1454,7 +1477,7 @@ class _ProjectsState extends State<_Projects> {
               ),
             ),
           const SizedBox(width: 16),
-          _flowButton('Agla ›', () => _move(1)),
+          _flowButton('Next ›', () => _move(1)),
         ],
       ),
     ],
@@ -1621,7 +1644,10 @@ class _ProjectCard extends StatelessWidget {
                       child: SizedBox(
                         height: 44,
                         child: _GoldButton(
-                          'Live Demo ↗',
+                          // Short label on phones so the text is never clipped.
+                          MediaQuery.sizeOf(context).width < 760
+                              ? 'Demo ↗'
+                              : 'Live Demo ↗',
                           small: true,
                           onTap: () {
                             Analytics.projectDemoClick(project.name);
@@ -2382,11 +2408,11 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const items = [
-      ('Home', 'home'),
-      ('Education', 'education'),
-      ('Projects', 'projects'),
-      ('Resume', 'resume'),
-      ('Hire', 'contact'),
+      ('Home', 'home', Icons.home_outlined),
+      ('Education', 'education', Icons.school_outlined),
+      ('Projects', 'projects', Icons.work_outline_rounded),
+      ('Resume', 'resume', Icons.description_outlined),
+      ('Hire', 'contact', Icons.mail_outline_rounded),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -2415,15 +2441,13 @@ class _BottomNav extends StatelessWidget {
                     horizontal: 7,
                     vertical: 6,
                   ),
-                  child: Text(
-                    items[i].$1,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _t(
-                      10,
-                      FontWeight.w900,
-                      i == 0 ? _goldB : const Color(0xFFA89A7D),
+                  child: Tooltip(
+                    message: items[i].$1,
+                    child: Icon(
+                      items[i].$3,
+                      size: 23,
+                      semanticLabel: items[i].$1,
+                      color: i == 0 ? _goldB : const Color(0xFFA89A7D),
                     ),
                   ),
                 ),
