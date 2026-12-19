@@ -106,7 +106,7 @@ class _RevealState extends State<_Reveal>
   Timer? _delay;
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 950),
+    duration: const Duration(milliseconds: 1200),
   );
   late final Animation<double> _anim = CurvedAnimation(
     parent: _ctrl,
@@ -133,7 +133,7 @@ class _RevealState extends State<_Reveal>
     final vh = MediaQuery.sizeOf(context).height;
     // Start once the section top is inside the lower part of the screen,
     // so the whole glide is visible as you scroll down to it.
-    if (top < vh * 0.90) {
+    if (top < vh * 0.94) {
       _started = true;
       _pos?.removeListener(_check);
       if (widget.delayMs > 0) {
@@ -166,7 +166,7 @@ class _RevealState extends State<_Reveal>
           child: Opacity(
             opacity: t,
             child: Transform.translate(
-              offset: Offset(0, 56 * (1 - t)),
+              offset: Offset(0, 80 * (1 - t)),
               child: Transform.scale(
                 scale: 0.98 + 0.02 * t,
                 child: child,
