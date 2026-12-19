@@ -12,14 +12,13 @@ const _ink = Color(0xFFF8F7F2);
 const _muted = Color(0xFFC9BFA5);
 const _goldGrad = LinearGradient(colors: [_goldA, _goldB]);
 
-TextStyle _t(double size, FontWeight w, [Color c = _ink]) =>
-    TextStyle(
-      fontFamily: 'Poppins',
-      fontSize: size,
-      fontWeight: w,
-      color: c,
-      height: 1.25,
-    );
+TextStyle _t(double size, FontWeight w, [Color c = _ink]) => TextStyle(
+  fontFamily: 'Poppins',
+  fontSize: size,
+  fontWeight: w,
+  color: c,
+  height: 1.25,
+);
 
 Widget _goldText(String text, double size, FontWeight w) => ShaderMask(
   shaderCallback: (r) => _goldGrad.createShader(r),
@@ -356,7 +355,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
             Positioned(
               left: 14,
               right: 14,
-              bottom: 12,
+              bottom: 12 + MediaQuery.viewPaddingOf(context).bottom,
               child: _BottomNav(go: _go),
             ),
         ],
@@ -402,46 +401,54 @@ class _GoldGlowsState extends State<_GoldGlows>
         child: RepaintBoundary(
           child: Stack(
             children: [
-              Positioned(top: -160, right: -120, child: _blob(680, _goldA, 0.11)),
+              Positioned(
+                top: -160,
+                right: -120,
+                child: _blob(680, _goldA, 0.11),
+              ),
               Positioned(top: 640, left: -190, child: _blob(620, _goldB, 0.05)),
-              Positioned(bottom: -220, right: -80, child: _blob(580, _goldA, 0.07)),
+              Positioned(
+                bottom: -220,
+                right: -80,
+                child: _blob(580, _goldA, 0.07),
+              ),
             ],
           ),
         ),
       );
     }
     return IgnorePointer(
-    child: RepaintBoundary(
-      child: AnimatedBuilder(
-      animation: Listenable.merge([_c, widget.scroll]),
-      builder: (_, __) {
-        final mobile = MediaQuery.sizeOf(context).width < 760;
-        final t = Curves.easeInOut.transform(_c.value);
-        final sy = mobile
-            ? 0.0
-            : (widget.scroll.hasClients ? widget.scroll.offset : 0.0);
-        return Stack(
-          children: [
-            Positioned(
-              top: -160 + t * 70 - sy * 0.12,
-              right: -120 - t * 60,
-              child: _blob(680, _goldA, mobile ? 0.11 : 0.20),
-            ),
-            Positioned(
-              top: 640 - t * 90 - sy * 0.06,
-              left: -190 + t * 70,
-              child: _blob(620, _goldB, mobile ? 0.05 : 0.09),
-            ),
-            Positioned(
-              bottom: -220 + t * 60 + sy * 0.04,
-              right: -80 - t * 50,
-              child: _blob(580, _goldA, mobile ? 0.07 : 0.12),
-            ),
-          ],
-        );
-      },
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_c, widget.scroll]),
+          builder: (_, __) {
+            final mobile = MediaQuery.sizeOf(context).width < 760;
+            final t = Curves.easeInOut.transform(_c.value);
+            final sy = mobile
+                ? 0.0
+                : (widget.scroll.hasClients ? widget.scroll.offset : 0.0);
+            return Stack(
+              children: [
+                Positioned(
+                  top: -160 + t * 70 - sy * 0.12,
+                  right: -120 - t * 60,
+                  child: _blob(680, _goldA, mobile ? 0.11 : 0.20),
+                ),
+                Positioned(
+                  top: 640 - t * 90 - sy * 0.06,
+                  left: -190 + t * 70,
+                  child: _blob(620, _goldB, mobile ? 0.05 : 0.09),
+                ),
+                Positioned(
+                  bottom: -220 + t * 60 + sy * 0.04,
+                  right: -80 - t * 50,
+                  child: _blob(580, _goldA, mobile ? 0.07 : 0.12),
+                ),
+              ],
+            );
+          },
+        ),
       ),
-    ),
     );
   }
 }
@@ -597,7 +604,7 @@ class _Nav extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
+            padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.07),
               border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
@@ -622,12 +629,17 @@ class _Nav extends StatelessWidget {
                       message: l.$1,
                       child: IconButton(
                         onPressed: () => go(l.$2),
-                        icon: Icon(l.$3, size: 21),
+                        icon: Icon(l.$3, size: 22),
                         color: const Color(0xFFCFD2DC),
                         hoverColor: _goldB.withValues(alpha: 0.14),
                         splashColor: _goldB.withValues(alpha: 0.2),
                         tooltip: l.$1,
-                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.all(11),
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
+                        visualDensity: VisualDensity.standard,
                       ),
                     ),
                 const SizedBox(width: 6),
@@ -828,14 +840,26 @@ class _ProfileState extends State<_Profile>
   late final _c = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 14),
-  )..repeat();
+  );
+  bool _shown = false;
+  @override
+  void initState() {
+    super.initState();
+    // Let splash fade-out finish before ring motion starts.
+    Future<void>.delayed(const Duration(milliseconds: 100), () {
+      if (!mounted) return;
+      setState(() => _shown = true);
+      _c.repeat();
+    });
+  }
+
   @override
   void dispose() {
     _c.dispose();
     super.dispose();
   }
 
-  Widget _chip(String label, double delay) => AnimatedBuilder(
+  Widget _chip(String label, double delay, bool mobile) => AnimatedBuilder(
     animation: _c,
     builder: (_, child) => Transform.translate(
       offset: Offset(0, math.sin((_c.value + delay) * math.pi * 2) * 5),
@@ -847,13 +871,15 @@ class _ProfileState extends State<_Profile>
         color: const Color(0xFF14100A).withValues(alpha: 0.94),
         border: Border.all(color: _goldB.withValues(alpha: 0.6)),
         borderRadius: BorderRadius.circular(99),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x4D000000),
-            blurRadius: 36,
-            offset: Offset(0, 14),
-          ),
-        ],
+        boxShadow: mobile
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x4D000000),
+                  blurRadius: 36,
+                  offset: Offset(0, 14),
+                ),
+              ],
       ),
       child: Text(
         label,
@@ -869,157 +895,168 @@ class _ProfileState extends State<_Profile>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: size + 96,
-          height: size + 44,
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: size + 150,
-                height: size + 150,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      Color(0x2EFACC15),
-                      Color(0x1AFACC15),
-                      Color(0x0BFACC15),
-                      Color(0x04FACC15),
-                      Color(0x00FACC15),
-                    ],
-                    stops: [0, 0.35, 0.62, 0.85, 1],
-                  ),
-                ),
-              ),
-              AnimatedBuilder(
-                animation: _c,
-                builder: (_, child) => Transform.translate(
-                  offset: Offset(0, math.sin(_c.value * math.pi * 2) * 7),
-                  child: child,
-                ),
-                child: SizedBox(
-                  width: size,
-                  height: size,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: AnimatedBuilder(
-                          animation: _c,
-                          builder: (_, __) => Transform.rotate(
-                            angle: -_c.value * math.pi * 2,
-                            child: CustomPaint(painter: _DashedRingPainter()),
-                          ),
-                        ),
+        AnimatedOpacity(
+          opacity: _shown ? 1 : 0,
+          duration: const Duration(milliseconds: 300),
+          child: RepaintBoundary(
+            child: SizedBox(
+              width: size + 96,
+              height: size + 44,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: size + 150,
+                    height: size + 150,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          Color(0x2EFACC15),
+                          Color(0x1AFACC15),
+                          Color(0x0BFACC15),
+                          Color(0x04FACC15),
+                          Color(0x00FACC15),
+                        ],
+                        stops: [0, 0.35, 0.62, 0.85, 1],
                       ),
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.all(13),
-                          child: AnimatedBuilder(
-                            animation: _c,
-                            builder: (_, __) => Transform.rotate(
-                              angle: _c.value * math.pi * 2,
+                    ),
+                  ),
+                  AnimatedBuilder(
+                    animation: _c,
+                    builder: (_, child) => Transform.translate(
+                      offset: Offset(0, math.sin(_c.value * math.pi * 2) * 7),
+                      child: child,
+                    ),
+                    child: SizedBox(
+                      width: size,
+                      height: size,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: AnimatedBuilder(
+                              animation: _c,
+                              builder: (_, child) => Transform.rotate(
+                                angle: -_c.value * math.pi * 2,
+                                child: child,
+                              ),
+                              child: CustomPaint(painter: _DashedRingPainter()),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Padding(
+                              padding: const EdgeInsets.all(13),
+                              child: AnimatedBuilder(
+                                animation: _c,
+                                builder: (_, child) => Transform.rotate(
+                                  angle: _c.value * math.pi * 2,
+                                  child: child,
+                                ),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: SweepGradient(
+                                      colors: [
+                                        _goldB,
+                                        _goldA,
+                                        Color(0xFFFFF7CC),
+                                        Color(0xFFB45309),
+                                        _goldB,
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned.fill(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
                               child: Container(
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: SweepGradient(
-                                    colors: [
-                                      _goldB,
-                                      _goldA,
-                                      Color(0xFFFFF7CC),
-                                      Color(0xFFB45309),
-                                      _goldB,
-                                    ],
+                                  border: Border.all(color: _bg, width: 3),
+                                ),
+                                child: ClipOval(
+                                  child: Image.asset(
+                                    'assets/images/profile.webp',
+                                    cacheWidth: 400,
+                                    filterQuality: FilterQuality.medium,
+                                    gaplessPlayback: true,
+                                    fit: BoxFit.cover,
+                                    alignment: Alignment.topCenter,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      color: const Color(0xFF2B2110),
+                                      alignment: Alignment.center,
+                                      child: const Icon(
+                                        Icons.person,
+                                        color: _goldB,
+                                        size: 64,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: _bg, width: 3),
-                            ),
-                            child: ClipOval(
-                              child: Image.asset(
-                                'assets/images/profile.webp',
-                                cacheWidth: 520,
-                                gaplessPlayback: true,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                                errorBuilder: (_, __, ___) => Container(
-                                  color: const Color(0xFF2B2110),
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    Icons.person,
-                                    color: _goldB,
-                                    size: 64,
+                          Positioned(
+                            left: -34,
+                            top: 24,
+                            child: _chip('Flutter', 0, mobile),
+                          ),
+                          Positioned(
+                            right: -40,
+                            top: 62,
+                            child: _chip('Supabase', 0.33, mobile),
+                          ),
+                          // Firebase sits beside the ring, clear of the name card.
+                          Positioned(
+                            left: -30,
+                            bottom: 34,
+                            child: _chip('Firebase', 0.66, mobile),
+                          ),
+                          Positioned(
+                            right: -8,
+                            bottom: 12,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: _goldGrad,
+                                borderRadius: BorderRadius.circular(99),
+                                boxShadow: mobile
+                                    ? null
+                                    : const [
+                                        BoxShadow(
+                                          color: Color(0x4D000000),
+                                          blurRadius: 36,
+                                          offset: Offset(0, 12),
+                                        ),
+                                      ],
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 11,
+                                  vertical: 6,
+                                ),
+                                child: Text(
+                                  '✓ Govt. Certified',
+                                  style: _t(
+                                    10,
+                                    FontWeight.w900,
+                                    const Color(0xFF14100A),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
-                      Positioned(
-                        left: -34,
-                        top: 24,
-                        child: _chip('Flutter', 0),
-                      ),
-                      Positioned(
-                        right: -40,
-                        top: 62,
-                        child: _chip('Supabase', 0.33),
-                      ),
-                      // Firebase sits beside the ring, clear of the name card.
-                      Positioned(
-                        left: -30,
-                        bottom: 34,
-                        child: _chip('Firebase', 0.66),
-                      ),
-                      Positioned(
-                        right: -8,
-                        bottom: 12,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: _goldGrad,
-                            borderRadius: BorderRadius.circular(99),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x4D000000),
-                                blurRadius: 36,
-                                offset: Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11,
-                              vertical: 6,
-                            ),
-                            child: Text(
-                              '✓ Govt. Certified',
-                              style: _t(
-                                10,
-                                FontWeight.w900,
-                                const Color(0xFF14100A),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 26),
@@ -2511,7 +2548,7 @@ class _BottomNav extends StatelessWidget {
       ('Hire', 'contact', Icons.handshake_outlined),
     ];
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
         color: const Color(0xFF14100A).withValues(alpha: 0.96),
         border: Border.all(color: _goldB.withValues(alpha: 0.4)),
@@ -2535,13 +2572,13 @@ class _BottomNav extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 7,
-                    vertical: 6,
+                    vertical: 10,
                   ),
                   child: Tooltip(
                     message: items[i].$1,
                     child: Icon(
                       items[i].$3,
-                      size: 23,
+                      size: 24,
                       semanticLabel: items[i].$1,
                       color: i == 0 ? _goldB : const Color(0xFFA89A7D),
                     ),

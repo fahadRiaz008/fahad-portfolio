@@ -243,4 +243,30 @@ void main() {
     // that pre-existing layout note is not this test's subject.
     tester.takeException();
   });
+
+  testWidgets('Nav icons fully inside bounds web and mobile', (
+    WidgetTester tester,
+  ) async {
+    for (final size in [const Size(1280, 900), const Size(390, 844)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(const FahadPortfolioApp());
+      await tester.pump(const Duration(milliseconds: 300));
+      final icons = find.byType(Icon);
+      expect(icons, findsWidgets);
+      for (final e in icons.evaluate().take(12)) {
+        final rect = tester.getRect(find.byWidget(e.widget));
+        if (rect.top < size.height) {
+          expect(rect.left, greaterThanOrEqualTo(0));
+          expect(rect.right, lessThanOrEqualTo(size.width));
+          expect(rect.width, greaterThanOrEqualTo(20));
+          expect(rect.height, greaterThanOrEqualTo(20));
+        }
+      }
+      // Below-fold project cards overflow under test-font metrics;
+      // nav icon bounds above are this test's subject.
+      tester.takeException();
+    }
+    addTearDown(tester.view.reset);
+  });
 }
