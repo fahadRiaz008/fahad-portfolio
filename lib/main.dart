@@ -10,8 +10,12 @@ Future<void> main() async {
   // Decode the hero photo BEFORE the first frame (the HTML splash covers
   // this), so the ring + pic are already moving when the splash fades —
   // no empty-ring lag. Timeout so a slow asset can never hang startup.
-  final stream = const AssetImage(
-    'assets/images/profile.webp',
+  // Exact same ResizeImage key as the hero Image.asset(cacheWidth: 400),
+  // otherwise the display decode is a different cache entry and the pic
+  // decodes again after the splash (first-draw lag).
+  final stream = const ResizeImage(
+    AssetImage('assets/images/profile.webp'),
+    width: 400,
   ).resolve(ImageConfiguration.empty);
   final decoded = Completer<void>();
   final listener = ImageStreamListener(

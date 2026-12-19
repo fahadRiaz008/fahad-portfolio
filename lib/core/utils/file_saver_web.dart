@@ -1,26 +1,28 @@
-// ignore_for_file: deprecated_member_use, avoid_web_libraries_in_flutter
-import 'dart:html' as html;
+import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:web/web.dart' as web;
+
 void savePdfBytes(Uint8List bytes, String fileName) {
-  final blob = html.Blob([bytes], 'application/pdf');
-  final url = html.Url.createObjectUrlFromBlob(blob);
-  final anchor = html.AnchorElement(href: url)
-    ..setAttribute('download', fileName)
-    ..target = '_blank';
-  html.document.body?.append(anchor);
-  anchor.click();
-  anchor.remove();
+  final blob = web.Blob(
+    [bytes.toJS].toJS,
+    web.BlobPropertyBag(type: 'application/pdf'),
+  );
+  final url = web.URL.createObjectURL(blob);
+  _click(url, fileName);
   Future.delayed(const Duration(seconds: 1), () {
-    html.Url.revokeObjectUrl(url);
+    web.URL.revokeObjectURL(url);
   });
 }
 
-void savePdfFile(String url, String fileName) {
-  final anchor = html.AnchorElement(href: url)
-    ..setAttribute('download', fileName)
+void savePdfFile(String url, String fileName) => _click(url, fileName);
+
+void _click(String url, String fileName) {
+  final anchor = web.HTMLAnchorElement()
+    ..href = url
+    ..download = fileName
     ..target = '_blank';
-  html.document.body?.append(anchor);
+  web.document.body?.append(anchor);
   anchor.click();
   anchor.remove();
 }

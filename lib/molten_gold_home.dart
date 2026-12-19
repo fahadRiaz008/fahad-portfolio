@@ -341,7 +341,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
                   section('contact', const _Contact()),
                 ],
                 Padding(
-                  padding: EdgeInsets.fromLTRB(pad, 18, pad, mobile ? 96 : 34),
+                  padding: EdgeInsets.fromLTRB(pad, 18, pad, mobile ? 104 : 34),
                   child: Text(
                     'Fahad Riaz · Software Engineer & Mobile App Developer',
                     textAlign: TextAlign.center,
@@ -898,164 +898,145 @@ class _ProfileState extends State<_Profile>
         AnimatedOpacity(
           opacity: _shown ? 1 : 0,
           duration: const Duration(milliseconds: 300),
-          child: RepaintBoundary(
-            child: SizedBox(
-              width: size + 96,
-              height: size + 44,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: size + 150,
-                    height: size + 150,
+          child: SizedBox(
+            width: size + 96,
+            height: size + 44,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                // Static halo: painted once, isolated.
+                RepaintBoundary(
+                  child: Container(
+                    width: size + 120,
+                    height: size + 120,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          Color(0x2EFACC15),
-                          Color(0x1AFACC15),
-                          Color(0x0BFACC15),
-                          Color(0x04FACC15),
+                          Color(0x24FACC15),
+                          Color(0x0FFACC15),
                           Color(0x00FACC15),
                         ],
-                        stops: [0, 0.35, 0.62, 0.85, 1],
+                        stops: [0, 0.55, 1],
                       ),
                     ),
                   ),
-                  AnimatedBuilder(
-                    animation: _c,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(0, math.sin(_c.value * math.pi * 2) * 7),
-                      child: child,
-                    ),
-                    child: SizedBox(
-                      width: size,
-                      height: size,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Positioned.fill(
+                ),
+                SizedBox(
+                  width: size,
+                  height: size,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // Static profile image: never repainted by ring motion.
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child: RepaintBoundary(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: _bg, width: 3),
+                              ),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  'assets/images/profile.webp',
+                                  cacheWidth: 400,
+                                  filterQuality: FilterQuality.medium,
+                                  gaplessPlayback: true,
+                                  fit: BoxFit.cover,
+                                  alignment: Alignment.topCenter,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: const Color(0xFF2B2110),
+                                    alignment: Alignment.center,
+                                    child: const Icon(
+                                      Icons.person,
+                                      color: _goldB,
+                                      size: 64,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Animated gold ring: CustomPainter stroke only,
+                      // isolated repaint, no blur/shadow/opacity layers.
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.all(13),
+                          child: RepaintBoundary(
                             child: AnimatedBuilder(
                               animation: _c,
                               builder: (_, child) => Transform.rotate(
-                                angle: -_c.value * math.pi * 2,
+                                angle: _c.value * math.pi * 2,
                                 child: child,
                               ),
-                              child: CustomPaint(painter: _DashedRingPainter()),
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.all(13),
-                              child: AnimatedBuilder(
-                                animation: _c,
-                                builder: (_, child) => Transform.rotate(
-                                  angle: _c.value * math.pi * 2,
-                                  child: child,
-                                ),
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: SweepGradient(
-                                      colors: [
-                                        _goldB,
-                                        _goldA,
-                                        Color(0xFFFFF7CC),
-                                        Color(0xFFB45309),
-                                        _goldB,
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                              child: const CustomPaint(
+                                painter: _GoldRingPainter(),
                               ),
                             ),
                           ),
-                          Positioned.fill(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: _bg, width: 3),
-                                ),
-                                child: ClipOval(
-                                  child: Image.asset(
-                                    'assets/images/profile.webp',
-                                    cacheWidth: 400,
-                                    filterQuality: FilterQuality.medium,
-                                    gaplessPlayback: true,
-                                    fit: BoxFit.cover,
-                                    alignment: Alignment.topCenter,
-                                    errorBuilder: (_, __, ___) => Container(
-                                      color: const Color(0xFF2B2110),
-                                      alignment: Alignment.center,
-                                      child: const Icon(
-                                        Icons.person,
-                                        color: _goldB,
-                                        size: 64,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: -34,
-                            top: 24,
-                            child: _chip('Flutter', 0, mobile),
-                          ),
-                          Positioned(
-                            right: -40,
-                            top: 62,
-                            child: _chip('Supabase', 0.33, mobile),
-                          ),
-                          // Firebase sits beside the ring, clear of the name card.
-                          Positioned(
-                            left: -30,
-                            bottom: 34,
-                            child: _chip('Firebase', 0.66, mobile),
-                          ),
-                          Positioned(
-                            right: -8,
-                            bottom: 12,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: _goldGrad,
-                                borderRadius: BorderRadius.circular(99),
-                                boxShadow: mobile
-                                    ? null
-                                    : const [
-                                        BoxShadow(
-                                          color: Color(0x4D000000),
-                                          blurRadius: 36,
-                                          offset: Offset(0, 12),
-                                        ),
-                                      ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 11,
-                                  vertical: 6,
-                                ),
-                                child: Text(
-                                  '✓ Govt. Certified',
-                                  style: _t(
-                                    10,
-                                    FontWeight.w900,
-                                    const Color(0xFF14100A),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      // Dashed outer ring, counter-rotating, isolated.
+                      Positioned.fill(
+                        child: RepaintBoundary(
+                          child: AnimatedBuilder(
+                            animation: _c,
+                            builder: (_, child) => Transform.rotate(
+                              angle: -_c.value * math.pi * 2,
+                              child: child,
+                            ),
+                            child: CustomPaint(painter: _DashedRingPainter()),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: -34,
+                        top: 24,
+                        child: _chip('Flutter', 0, mobile),
+                      ),
+                      Positioned(
+                        right: -40,
+                        top: 62,
+                        child: _chip('Supabase', 0.33, mobile),
+                      ),
+                      Positioned(
+                        left: -30,
+                        bottom: 34,
+                        child: _chip('Firebase', 0.66, mobile),
+                      ),
+                      Positioned(
+                        right: -8,
+                        bottom: 12,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: _goldGrad,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 6,
+                            ),
+                            child: Text(
+                              '✓ Govt. Certified',
+                              style: _t(
+                                10,
+                                FontWeight.w900,
+                                const Color(0xFF14100A),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1077,6 +1058,24 @@ class _ProfileState extends State<_Profile>
       ],
     );
   }
+}
+
+class _GoldRingPainter extends CustomPainter {
+  const _GoldRingPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 7
+      ..shader = const SweepGradient(
+        colors: [_goldB, _goldA, Color(0xFFFFF7CC), Color(0xFFB45309), _goldB],
+      ).createShader(rect);
+    canvas.drawCircle(size.center(Offset.zero), size.width / 2 - 4, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _DashedRingPainter extends CustomPainter {
@@ -2548,34 +2547,23 @@ class _BottomNav extends StatelessWidget {
       ('Hire', 'contact', Icons.handshake_outlined),
     ];
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF14100A).withValues(alpha: 0.96),
+        color: const Color(0xFF14100A),
         border: Border.all(color: _goldB.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x4D000000),
-            blurRadius: 44,
-            offset: Offset(0, 16),
-          ),
-        ],
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           for (var i = 0; i < items.length; i++)
             Expanded(
               child: InkWell(
                 onTap: () => go(items[i].$2),
                 borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 10,
-                  ),
-                  child: Tooltip(
-                    message: items[i].$1,
+                child: SizedBox(
+                  height: 64,
+                  child: Center(
                     child: Icon(
                       items[i].$3,
                       size: 24,

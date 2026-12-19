@@ -269,4 +269,33 @@ void main() {
     }
     addTearDown(tester.view.reset);
   });
+
+  testWidgets('Mobile bottom bar compact, all 5 icons visible', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const FahadPortfolioApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    const icons = [
+      Icons.home_outlined,
+      Icons.school_outlined,
+      Icons.rocket_launch_outlined,
+      Icons.description_outlined,
+      Icons.handshake_outlined,
+    ];
+    double? barTop;
+    for (final icon in icons) {
+      final f = find.byIcon(icon);
+      expect(f, findsOneWidget, reason: '$icon missing');
+      final rect = tester.getRect(f);
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(390));
+      expect(rect.bottom, lessThanOrEqualTo(844));
+      barTop ??= rect.top;
+      expect((rect.top - barTop).abs(), lessThan(2));
+    }
+    // Icons sit in bottom 90px: bar is compact, not huge.
+    expect(barTop, greaterThan(844 - 90));
+    tester.takeException();
+    addTearDown(tester.view.reset);
+  });
 }

@@ -76,7 +76,7 @@
   <div id="splash"><div class="picwrap"><div class="ring"></div><img src="assets/assets/images/profile.webp" alt="Fahad Riaz" fetchpriority="high"></div><div class="name">Fahad <span>Riaz</span></div><div class="role">Software Engineer · Mobile App Developer</div><div class="bar"><i></i></div><div class="open">● Open to Work</div></div>
   <script>
     (function(){var done=false;function hide(){if(done)return;done=true;var el=document.getElementById('splash');if(el){el.style.opacity='0';setTimeout(function(){el.remove()},520);}}
-    window.addEventListener('flutter-first-frame',function(){requestAnimationFrame(function(){requestAnimationFrame(hide);});});
+    window.addEventListener('flutter-first-frame',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(hide,450);});});});
     setTimeout(hide,12000);})();
   </script>
   <!-- Google Analytics 4 -->
