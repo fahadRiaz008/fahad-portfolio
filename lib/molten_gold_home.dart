@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'core/utils/analytics.dart';
 import 'core/utils/url_helper.dart';
 
 const _bg = Color(0xFF0A0A08);
@@ -1609,7 +1610,10 @@ class _ProjectCard extends StatelessWidget {
                       child: _GoldButton(
                         'Live Demo ↗',
                         small: true,
-                        onTap: () => UrlHelper.launchCustomUrl(project.liveUrl),
+                        onTap: () {
+                          Analytics.projectDemoClick(project.name);
+                          UrlHelper.launchCustomUrl(project.liveUrl);
+                        },
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -2230,23 +2234,32 @@ class _ContactState extends State<_Contact>
                             children: [
                               _GoldButton(
                                 '✉  Email me',
-                                onTap: () => UrlHelper.sendEmail(
-                                  toEmail: 'riazfahad952@gmail.com',
-                                ),
+                                onTap: () {
+                                  Analytics.contactClick('email');
+                                  UrlHelper.sendEmail(
+                                    toEmail: 'riazfahad952@gmail.com',
+                                  );
+                                },
                               ),
                               _pill(
                                 Icons.work_outline,
                                 'LinkedIn',
-                                () => UrlHelper.launchCustomUrl(
-                                  'https://linkedin.com/in/fahad-riaz008',
-                                ),
+                                () {
+                                  Analytics.contactClick('linkedin');
+                                  UrlHelper.launchCustomUrl(
+                                    'https://linkedin.com/in/fahad-riaz008',
+                                  );
+                                },
                               ),
                               _pill(
                                 Icons.code,
                                 'GitHub',
-                                () => UrlHelper.launchCustomUrl(
-                                  'https://github.com/fahadRiaz008',
-                                ),
+                                () {
+                                  Analytics.contactClick('github');
+                                  UrlHelper.launchCustomUrl(
+                                    'https://github.com/fahadRiaz008',
+                                  );
+                                },
                               ),
                             ],
                           ),

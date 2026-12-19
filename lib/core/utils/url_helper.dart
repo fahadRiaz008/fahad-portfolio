@@ -5,12 +5,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../constants/app_assets.dart';
 import '../constants/app_strings.dart';
 import '../constants/resume_raw_data.dart';
+import 'analytics.dart';
 import 'file_saver.dart';
 
 class UrlHelper {
   UrlHelper._();
 
   static Future<bool> downloadResume() async {
+    Analytics.resumeDownload();
     const fileName = "Fahad_Riaz_Resume.pdf";
     try {
       if (kIsWeb) {
