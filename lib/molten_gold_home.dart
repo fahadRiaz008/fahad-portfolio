@@ -201,6 +201,19 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
       s: GlobalKey(),
   };
 
+  bool _precached = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_precached) {
+      _precached = true;
+      // Decode the hero/contact photo immediately so the ring is never
+      // empty when the splash fades (asset also preloaded in index.html).
+      precacheImage(const AssetImage('assets/images/profile.webp'), context);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -579,12 +592,15 @@ class _GoldButton extends StatelessWidget {
             horizontal: small ? 15 : 20,
             vertical: small ? 9 : 13,
           ),
-          child: Text(
-            label,
-            style: _t(
-              small ? 12 : 13,
-              FontWeight.w900,
-              const Color(0xFF14100A),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: _t(
+                small ? 12 : 13,
+                FontWeight.w900,
+                const Color(0xFF14100A),
+              ),
             ),
           ),
         ),
@@ -852,6 +868,7 @@ class _ProfileState extends State<_Profile>
                               child: Image.asset(
                                 'assets/images/profile.webp',
                                 cacheWidth: 520,
+                                gaplessPlayback: true,
                                 fit: BoxFit.cover,
                                 alignment: Alignment.topCenter,
                                 errorBuilder: (_, __, ___) => Container(
@@ -1252,24 +1269,23 @@ class _Project {
     this.name,
     this.badge,
     this.desc,
-    this.tiles,
+    this.problem,
+    this.solution,
+    this.result,
     this.liveUrl,
-    this.githubUrl, {
-    this.iconUrl = '',
-    this.icon = Icons.apps_rounded,
-  });
+    this.githubUrl,
+  );
   final String tag;
   final String name;
   final String badge;
   final String desc;
-  final List<String> tiles;
+
+  /// Mini case study shown inside the card.
+  final String problem;
+  final String solution;
+  final String result;
   final String liveUrl;
   final String githubUrl;
-
-  /// Real app icon (live URL) when the app has one; otherwise [icon]
-  /// is drawn in a Molten Gold tile.
-  final String iconUrl;
-  final IconData icon;
 }
 
 const _projects = [
@@ -1278,42 +1294,44 @@ const _projects = [
     'Phintech — School LMS',
     'LIVE',
     'Admin, Teacher & Student dashboards, fees PDF bills, reports and notifications.',
-    ['3 dashboards · one theme', 'Supabase · RLS · Notifications'],
+    'School fees, attendance and results ran on paper and spreadsheets.',
+    'One LMS with Admin, Teacher & Student panels — PDF fee bills, attendance, results, reports.',
+    'Live on web & Android, real school data in Supabase with RLS.',
     'https://phintech-school-lms.web.app',
     'https://github.com/fahadRiaz008/phintech',
-    iconUrl: 'https://phintech-school-lms.web.app/icons/Icon-192.png',
-    icon: Icons.school_rounded,
   ),
   _Project(
     'FLUTTER WEB · 02',
     'Inventory Management',
     'LIVE',
     'Stock, purchase orders and sales orders with animated UI.',
-    ['Purchase → Received pipeline', 'Sales → Delivered pipeline'],
+    'Stock and orders were hard to track across purchase and sales.',
+    'Order pipelines — purchase to received, sales to delivered — stock updates itself.',
+    'Live Flutter web system with animated Aurora Glass UI.',
     'https://fahadriaz008.github.io/inventory-management-system/',
     'https://github.com/fahadRiaz008/inventory-management-system',
-    icon: Icons.inventory_2_rounded,
   ),
   _Project(
     'FINAL YEAR PROJECT · 03',
     'MessMaster',
     'FYP · A+',
     'Hostel mess system for University of Gujrat — attendance, billing, daily menu.',
-    ['Mess-card verified meals', 'Unit-price monthly billing'],
+    'Hostel mess billing and meal attendance were manual and disputed.',
+    'Mess-card verified meals, unit-price monthly billing, daily menu, expenses.',
+    'Digitised the university hostel mess — Final Year Project graded A+.',
     'https://mess-managemnt-7b196.web.app',
     'https://github.com/alizainanwar/mess_management_system',
-    iconUrl: 'https://mess-managemnt-7b196.web.app/icons/Icon-192.png',
-    icon: Icons.restaurant_rounded,
   ),
   _Project(
     'MOBILE APP · 04',
     'ChatFlow Messenger',
     '',
     'Real-time 1-on-1 messaging with presence and delivery receipts.',
-    ['Realtime 1-on-1 chat', 'Presence · Receipts'],
+    'Chat apps feel broken without live presence and delivery state.',
+    'Real-time 1-on-1 messaging with online presence and read receipts.',
+    'Smooth Flutter messenger backed by realtime database.',
     '',
     'https://github.com/fahadRiaz008',
-    icon: Icons.chat_bubble_rounded,
   ),
 ];
 
@@ -1336,7 +1354,7 @@ class _ProjectsState extends State<_Projects> {
     final i = _slugs.indexOf(widget.initialSlug ?? '');
     _index = i < 0 ? 0 : i;
     _pc = PageController(
-      viewportFraction: widget.mobile ? 0.72 : 0.42,
+      viewportFraction: widget.mobile ? 0.74 : 0.42,
       initialPage: _index,
     );
   }
@@ -1362,7 +1380,7 @@ class _ProjectsState extends State<_Projects> {
     children: [
       const _SectionTitle('Projects · 3D Coverflow', 'Real world projects.'),
       SizedBox(
-        height: 430,
+        height: widget.mobile ? 512 : 486,
         child: PageView.builder(
           controller: _pc,
           itemCount: _projects.length,
@@ -1455,45 +1473,6 @@ class _ProjectsState extends State<_Projects> {
   );
 }
 
-class _ProjectIcon extends StatelessWidget {
-  const _ProjectIcon(this.project);
-  final _Project project;
-  @override
-  Widget build(BuildContext context) {
-    final fallback = Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        gradient: _goldGrad,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Icon(project.icon, size: 24, color: const Color(0xFF14100A)),
-    );
-    return Container(
-      width: 46,
-      height: 46,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: _goldB.withValues(alpha: 0.35)),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: project.iconUrl.isEmpty
-            ? fallback
-            : Image.network(
-                project.iconUrl,
-                width: 46,
-                height: 46,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => fallback,
-                loadingBuilder: (_, child, progress) =>
-                    progress == null ? child : fallback,
-              ),
-      ),
-    );
-  }
-}
-
 class _ProjectCard extends StatelessWidget {
   const _ProjectCard({
     required this.project,
@@ -1503,6 +1482,24 @@ class _ProjectCard extends StatelessWidget {
   final _Project project;
   final bool active;
   final VoidCallback onTap;
+
+  Widget _caseLine(String label, String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: '$label  ',
+            style: _t(9, FontWeight.w900, _goldB).copyWith(letterSpacing: 1.1),
+          ),
+          TextSpan(
+            text: text,
+            style: _t(10.5, FontWeight.w500, _muted).copyWith(height: 1.45),
+          ),
+        ],
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -1529,7 +1526,7 @@ class _ProjectCard extends StatelessWidget {
           ],
         ),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          padding: const EdgeInsets.fromLTRB(15, 12, 15, 14),
           decoration: BoxDecoration(
             color: const Color(0xFF0D0B07),
             borderRadius: BorderRadius.circular(21),
@@ -1574,65 +1571,85 @@ class _ProjectCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  _ProjectIcon(project),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Text(project.name, style: _t(17, FontWeight.w900)),
-                  ),
-                ],
+              Text(project.name, style: _t(18, FontWeight.w900)),
+              const SizedBox(height: 6),
+              Container(
+                width: 44,
+                height: 3,
+                decoration: BoxDecoration(
+                  gradient: _goldGrad,
+                  borderRadius: BorderRadius.circular(99),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Text(
                 project.desc,
-                style: _t(11.5, FontWeight.w500, _muted).copyWith(height: 1.55),
+                style: _t(11.5, FontWeight.w500, _muted).copyWith(height: 1.5),
               ),
-              const SizedBox(height: 12),
-              for (final tile in project.tiles) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(color: _goldB.withValues(alpha: 0.32)),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(tile, style: _t(10.5, FontWeight.w800)),
+              const SizedBox(height: 13),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(12, 11, 12, 5),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.045),
+                  border: Border.all(color: _goldB.withValues(alpha: 0.28)),
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                const SizedBox(height: 8),
-              ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'CASE STUDY',
+                      style: _t(
+                        8.5,
+                        FontWeight.w900,
+                        const Color(0xFFFDE68A),
+                      ).copyWith(letterSpacing: 2),
+                    ),
+                    const SizedBox(height: 8),
+                    _caseLine('PROBLEM', project.problem),
+                    _caseLine('SOLUTION', project.solution),
+                    _caseLine('RESULT', project.result),
+                  ],
+                ),
+              ),
               const Spacer(),
               Row(
                 children: [
                   if (project.liveUrl.isNotEmpty) ...[
                     Expanded(
-                      child: _GoldButton(
-                        'Live Demo ↗',
-                        small: true,
-                        onTap: () {
-                          Analytics.projectDemoClick(project.name);
-                          UrlHelper.launchCustomUrl(project.liveUrl);
-                        },
+                      child: SizedBox(
+                        height: 44,
+                        child: _GoldButton(
+                          'Live Demo ↗',
+                          small: true,
+                          onTap: () {
+                            Analytics.projectDemoClick(project.name);
+                            UrlHelper.launchCustomUrl(project.liveUrl);
+                          },
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                   ],
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: () =>
-                          UrlHelper.launchCustomUrl(project.githubUrl),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: _ink,
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.32),
+                    child: SizedBox(
+                      height: 44,
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            UrlHelper.launchCustomUrl(project.githubUrl),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: _ink,
+                          side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.32),
+                          ),
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(99),
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(99),
-                        ),
+                        child: Text('GitHub', style: _t(11, FontWeight.w800)),
                       ),
-                      child: Text('GitHub', style: _t(11, FontWeight.w800)),
                     ),
                   ),
                 ],
@@ -1671,34 +1688,21 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     ('DSA · OOP', 13.0, 0.70, 0.80),
   ];
 
-  // Pointer position over the skills area, normalised to -1..1.
-  // _target is where the cursor/finger is; _pointer eases toward it
-  // every frame so chips glide instead of jumping.
-  Offset _target = Offset.zero;
-  Offset _pointer = Offset.zero;
-
-  @override
-  void initState() {
-    super.initState();
-    _c.addListener(_easePointer);
-  }
-
-  void _easePointer() {
-    _pointer = Offset.lerp(_pointer, _target, 0.12) ?? _pointer;
-  }
+  // Liquid physics state: every chip has a position and velocity.
+  // Springs pull chips home, the pointer attracts the nearest chip and
+  // pushes the rest aside, and separation keeps them from overlapping.
+  final _pos = <Offset>[];
+  final _vel = <Offset>[];
+  Size _area = Size.zero;
+  Offset? _pointerLocal;
+  Offset _pointerVel = Offset.zero;
+  DateTime _pointerSeen = DateTime.fromMillisecondsSinceEpoch(0);
+  double _lastStep = -1;
 
   @override
   void dispose() {
-    _c.removeListener(_easePointer);
     _c.dispose();
     super.dispose();
-  }
-
-  void _onPointer(Offset local, Size area) {
-    _target = Offset(
-      ((local.dx / area.width) * 2 - 1).clamp(-1.0, 1.0),
-      ((local.dy / area.height) * 2 - 1).clamp(-1.0, 1.0),
-    );
   }
 
   Size _chipSize(int i) {
@@ -1707,44 +1711,135 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     return Size(label.length * font * 0.66 + 40, font + 26);
   }
 
-  /// Base scattered position + bobbing float + pointer parallax,
-  /// then a separation pass so chips can never overlap each other.
-  List<Offset> _positions(double w, double h, {bool mobile = false}) {
-    final pos = <Offset>[];
-    for (var i = 0; i < _skills.length; i++) {
-      final size = _chipSize(i);
-      final depth = 0.45 + (i % 4) * 0.18; // varied parallax depth
-      final a = (_c.value + i / _skills.length) * math.pi * 2;
-      final bob = Offset(
-        math.cos(a) * 3,
-        math.sin(a) * (5.0 + (i % 3) * 2.5) * (mobile ? 0.55 : 1),
-      );
-      final parallax = Offset(
-        _pointer.dx * (mobile ? 13 : 26) * depth,
-        _pointer.dy * (mobile ? 8 : 16) * depth,
-      );
-      var x = (_skills[i].$3 * w)
-          .clamp(0.0, math.max(0.0, w - size.width))
-          .toDouble();
-      var y = _skills[i].$4 * (h - 56);
-      x = (x + bob.dx + parallax.dx)
-          .clamp(0.0, math.max(0.0, w - size.width))
-          .toDouble();
-      y = (y + bob.dy + parallax.dy)
-          .clamp(0.0, math.max(0.0, h - size.height))
-          .toDouble();
-      pos.add(Offset(x, y));
+  Offset _home(int i, double w, double h, bool mobile) {
+    final size = _chipSize(i);
+    final a = (_c.value + i / _skills.length) * math.pi * 2;
+    final bob = Offset(
+      math.cos(a) * 3,
+      math.sin(a) * (5.0 + (i % 3) * 2.5) * (mobile ? 0.55 : 1),
+    );
+    final x = (_skills[i].$3 * w).clamp(0.0, math.max(0.0, w - size.width));
+    final y = _skills[i].$4 * (h - 56);
+    return Offset(x.toDouble(), y) + bob;
+  }
+
+  void _onPointer(Offset local, Size area) {
+    final now = DateTime.now();
+    final prev = _pointerLocal;
+    if (prev != null) {
+      // Pointer velocity (px/s, smoothed) — flings nearby chips along.
+      final raw = (local - prev) * 18;
+      _pointerVel = Offset.lerp(_pointerVel, raw, 0.45) ?? raw;
     }
-    // Separation: push overlapping chips apart (few relaxation passes).
+    _pointerLocal = local;
+    _pointerSeen = now;
+    if (_pos.length != _skills.length) return;
+    // Impulse: nearest chip follows the finger, neighbours slide aside.
+    var nearest = 0;
+    var best = double.infinity;
+    for (var i = 0; i < _pos.length; i++) {
+      final center =
+          _pos[i] + Offset(_chipSize(i).width / 2, _chipSize(i).height / 2);
+      final d = (center - local).distance;
+      if (d < best) {
+        best = d;
+        nearest = i;
+      }
+    }
+    for (var i = 0; i < _pos.length; i++) {
+      final size = _chipSize(i);
+      final center = _pos[i] + Offset(size.width / 2, size.height / 2);
+      final delta = center - local;
+      final d = math.max(24.0, delta.distance);
+      final falloff = (1 - (d / 340)).clamp(0.0, 1.0);
+      if (i == nearest) {
+        _vel[i] += _pointerVel * 0.055;
+      } else {
+        // Slide away from the finger, like liquid parting around it.
+        _vel[i] += (delta / d) * falloff * 26 + _pointerVel * falloff * 0.02;
+      }
+    }
+  }
+
+  List<Offset> _positions(double w, double h, {bool mobile = false}) {
+    if (_pos.length != _skills.length || _area != Size(w, h)) {
+      final first = _pos.length != _skills.length;
+      _area = Size(w, h);
+      if (first) {
+        _pos
+          ..clear()
+          ..addAll([
+            for (var i = 0; i < _skills.length; i++) _home(i, w, h, mobile),
+          ]);
+        _vel
+          ..clear()
+          ..addAll(List.filled(_skills.length, Offset.zero));
+      }
+    }
+    // One physics step per animation frame.
+    if (_lastStep == _c.value) return _pos;
+    _lastStep = _c.value;
+    const dt = 1 / 60;
+    final pointerActive =
+        _pointerLocal != null &&
+        DateTime.now().difference(_pointerSeen).inMilliseconds < 900;
+
+    var nearest = -1;
+    if (pointerActive) {
+      var best = double.infinity;
+      for (var i = 0; i < _pos.length; i++) {
+        final size = _chipSize(i);
+        final center = _pos[i] + Offset(size.width / 2, size.height / 2);
+        final d = (center - _pointerLocal!).distance;
+        if (d < best) {
+          best = d;
+          nearest = i;
+        }
+      }
+    }
+
+    for (var i = 0; i < _pos.length; i++) {
+      final size = _chipSize(i);
+      final home = _home(i, w, h, mobile);
+      // Spring home (gentle, liquid settle-back).
+      var accel = (home - _pos[i]) * 14;
+      if (pointerActive) {
+        final center = _pos[i] + Offset(size.width / 2, size.height / 2);
+        final delta = center - _pointerLocal!;
+        final d = math.max(24.0, delta.distance);
+        if (i == nearest) {
+          // Nearest chip is drawn toward the finger/cursor.
+          final target =
+              _pointerLocal! - Offset(size.width / 2, size.height / 2);
+          accel += (target - _pos[i]) * 22;
+        } else {
+          // Others part aside, stronger when closer.
+          final falloff = (1 - (d / 320)).clamp(0.0, 1.0);
+          accel += (delta / d) * falloff * falloff * 1500;
+        }
+      }
+      _vel[i] = (_vel[i] + accel * dt) * 0.90; // damping
+      _pos[i] += _vel[i] * dt;
+      // Clamp inside area with a soft bounce.
+      final maxX = math.max(0.0, w - size.width);
+      final maxY = math.max(0.0, h - size.height);
+      var x = _pos[i].dx;
+      var y = _pos[i].dy;
+      if (x < 0 || x > maxX) _vel[i] = Offset(-_vel[i].dx * 0.35, _vel[i].dy);
+      if (y < 0 || y > maxY) _vel[i] = Offset(_vel[i].dx, -_vel[i].dy * 0.35);
+      _pos[i] = Offset(x.clamp(0.0, maxX), y.clamp(0.0, maxY));
+    }
+
+    // Separation: chips can never overlap (position + velocity aware).
     const gap = 10.0;
     for (var pass = 0; pass < 24; pass++) {
       var moved = false;
-      for (var i = 0; i < pos.length; i++) {
-        for (var j = i + 1; j < pos.length; j++) {
+      for (var i = 0; i < _pos.length; i++) {
+        for (var j = i + 1; j < _pos.length; j++) {
           final si = _chipSize(i);
           final sj = _chipSize(j);
-          final ri = Rect.fromLTWH(pos[i].dx, pos[i].dy, si.width, si.height);
-          final rj = Rect.fromLTWH(pos[j].dx, pos[j].dy, sj.width, sj.height);
+          final ri = Rect.fromLTWH(_pos[i].dx, _pos[i].dy, si.width, si.height);
+          final rj = Rect.fromLTWH(_pos[j].dx, _pos[j].dy, sj.width, sj.height);
           final overlapX =
               (ri.width + rj.width) / 2 +
               gap -
@@ -1757,27 +1852,30 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
             moved = true;
             if (overlapX < overlapY) {
               final dir = ri.center.dx <= rj.center.dx ? 1.0 : -1.0;
-              pos[i] = pos[i].translate(-dir * overlapX / 2, 0);
-              pos[j] = pos[j].translate(dir * overlapX / 2, 0);
+              _pos[i] = _pos[i].translate(-dir * overlapX / 2, 0);
+              _pos[j] = _pos[j].translate(dir * overlapX / 2, 0);
+              _vel[i] = Offset(_vel[i].dx - dir * 18, _vel[i].dy);
+              _vel[j] = Offset(_vel[j].dx + dir * 18, _vel[j].dy);
             } else {
               final dir = ri.center.dy <= rj.center.dy ? 1.0 : -1.0;
-              pos[i] = pos[i].translate(0, -dir * overlapY / 2);
-              pos[j] = pos[j].translate(0, dir * overlapY / 2);
+              _pos[i] = _pos[i].translate(0, -dir * overlapY / 2);
+              _pos[j] = _pos[j].translate(0, dir * overlapY / 2);
+              _vel[i] = Offset(_vel[i].dx, _vel[i].dy - dir * 18);
+              _vel[j] = Offset(_vel[j].dx, _vel[j].dy + dir * 18);
             }
           }
         }
       }
-      // Keep everything inside the area after pushing.
-      for (var i = 0; i < pos.length; i++) {
+      for (var i = 0; i < _pos.length; i++) {
         final size = _chipSize(i);
-        pos[i] = Offset(
-          pos[i].dx.clamp(0.0, math.max(0.0, w - size.width)),
-          pos[i].dy.clamp(0.0, math.max(0.0, h - size.height)),
+        _pos[i] = Offset(
+          _pos[i].dx.clamp(0.0, math.max(0.0, w - size.width)),
+          _pos[i].dy.clamp(0.0, math.max(0.0, h - size.height)),
         );
       }
       if (!moved) break;
     }
-    return pos;
+    return _pos;
   }
 
   @override
@@ -1806,7 +1904,6 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        // faint orbit ring + dots behind the chips
                         Positioned(
                           left: w * 0.30,
                           top: h * 0.08,
@@ -2241,26 +2338,18 @@ class _ContactState extends State<_Contact>
                                   );
                                 },
                               ),
-                              _pill(
-                                Icons.work_outline,
-                                'LinkedIn',
-                                () {
-                                  Analytics.contactClick('linkedin');
-                                  UrlHelper.launchCustomUrl(
-                                    'https://linkedin.com/in/fahad-riaz008',
-                                  );
-                                },
-                              ),
-                              _pill(
-                                Icons.code,
-                                'GitHub',
-                                () {
-                                  Analytics.contactClick('github');
-                                  UrlHelper.launchCustomUrl(
-                                    'https://github.com/fahadRiaz008',
-                                  );
-                                },
-                              ),
+                              _pill(Icons.work_outline, 'LinkedIn', () {
+                                Analytics.contactClick('linkedin');
+                                UrlHelper.launchCustomUrl(
+                                  'https://linkedin.com/in/fahad-riaz008',
+                                );
+                              }),
+                              _pill(Icons.code, 'GitHub', () {
+                                Analytics.contactClick('github');
+                                UrlHelper.launchCustomUrl(
+                                  'https://github.com/fahadRiaz008',
+                                );
+                              }),
                             ],
                           ),
                           const SizedBox(height: 16),

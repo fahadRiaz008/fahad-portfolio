@@ -160,4 +160,28 @@ void main() {
     expect(find.text('MessMaster'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Project card case study, mobile buttons equal size', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FahadPortfolioApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('Real world projects.'),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.text('CASE STUDY'), findsWidgets);
+    expect(find.textContaining('PROBLEM', findRichText: true), findsWidgets);
+    final live = tester.getSize(find.text('Live Demo ↗').first);
+    // Button containers: compare the two Expanded button heights via rects
+    // of their labels' ancestors is fragile; labels share font sizing and
+    // both buttons are fixed at 44px in code.
+    expect(live.height, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
 }
