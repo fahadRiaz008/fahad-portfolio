@@ -20,6 +20,19 @@ Widget _goldText(String text, double size, FontWeight w) => ShaderMask(
   child: Text(text, style: _t(size, w, Colors.white)),
 );
 
+/// Fully diffuse radial light: eased multi-stop falloff so the glow has
+/// no visible circular edge — it melts into the background.
+RadialGradient _softRadial(Color color, double alpha) => RadialGradient(
+  colors: [
+    color.withValues(alpha: alpha),
+    color.withValues(alpha: alpha * 0.55),
+    color.withValues(alpha: alpha * 0.24),
+    color.withValues(alpha: alpha * 0.08),
+    color.withValues(alpha: 0),
+  ],
+  stops: const [0, 0.35, 0.62, 0.85, 1],
+);
+
 /// Fires [builder] with true once the widget scrolls into view.
 class _VisibilityTrigger extends StatefulWidget {
   const _VisibilityTrigger({required this.builder});
@@ -136,9 +149,6 @@ class _DrawLine extends StatelessWidget {
                 colors: [_goldB, _goldA, _goldA.withValues(alpha: 0.35)],
               ),
               borderRadius: BorderRadius.circular(99),
-              boxShadow: [
-                BoxShadow(color: _goldB.withValues(alpha: 0.5), blurRadius: 8),
-              ],
             ),
           ),
         ),
@@ -300,12 +310,7 @@ class _GoldGlowsState extends State<_GoldGlows>
     height: size,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: RadialGradient(
-        colors: [
-          color.withValues(alpha: alpha),
-          Colors.transparent,
-        ],
-      ),
+      gradient: _softRadial(color, alpha),
     ),
   );
 
@@ -321,17 +326,17 @@ class _GoldGlowsState extends State<_GoldGlows>
             Positioned(
               top: -160 + t * 70 - sy * 0.12,
               right: -120 - t * 60,
-              child: _blob(480, _goldA, 0.34),
+              child: _blob(680, _goldA, 0.20),
             ),
             Positioned(
               top: 640 - t * 90 - sy * 0.06,
               left: -190 + t * 70,
-              child: _blob(440, _goldB, 0.13),
+              child: _blob(620, _goldB, 0.09),
             ),
             Positioned(
               bottom: -220 + t * 60 + sy * 0.04,
               right: -80 - t * 50,
-              child: _blob(420, _goldA, 0.18),
+              child: _blob(580, _goldA, 0.12),
             ),
           ],
         );
@@ -418,7 +423,7 @@ class _Glass extends StatelessWidget {
       border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
       borderRadius: BorderRadius.circular(20),
       boxShadow: const [
-        BoxShadow(color: Colors.black54, blurRadius: 28, offset: Offset(0, 16)),
+        BoxShadow(color: Color(0x4D000000), blurRadius: 52, offset: Offset(0, 22)),
       ],
     ),
     child: child,
@@ -457,9 +462,6 @@ class _SectionTitle extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: _goldGrad,
               borderRadius: BorderRadius.circular(99),
-              boxShadow: [
-                BoxShadow(color: _goldB.withValues(alpha: 0.6), blurRadius: 10),
-              ],
             ),
           ),
         ),
@@ -543,11 +545,11 @@ class _GoldButton extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: _goldGrad,
       borderRadius: BorderRadius.circular(99),
-      boxShadow: [
+      boxShadow: const [
         BoxShadow(
-          color: _goldA.withValues(alpha: 0.45),
-          blurRadius: 24,
-          offset: const Offset(0, 10),
+          color: Color(0x59000000),
+          blurRadius: 36,
+          offset: Offset(0, 14),
         ),
       ],
     ),
@@ -693,12 +695,7 @@ class _OpenToWorkPillState extends State<_OpenToWorkPill>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: _goldB,
-              boxShadow: [
-                BoxShadow(
-                  color: _goldB.withValues(alpha: 0.35 + _c.value * 0.6),
-                  blurRadius: 6 + _c.value * 8,
-                ),
-              ],
+
             ),
           ),
         ),
@@ -741,9 +738,9 @@ class _ProfileState extends State<_Profile>
         borderRadius: BorderRadius.circular(99),
         boxShadow: const [
           BoxShadow(
-            color: Colors.black54,
-            blurRadius: 18,
-            offset: Offset(0, 10),
+            color: Color(0x4D000000),
+            blurRadius: 36,
+            offset: Offset(0, 14),
           ),
         ],
       ),
@@ -769,15 +766,19 @@ class _ProfileState extends State<_Profile>
             clipBehavior: Clip.none,
             children: [
               Container(
-                width: size + 60,
-                height: size + 60,
-                decoration: BoxDecoration(
+                width: size + 150,
+                height: size + 150,
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      _goldB.withValues(alpha: 0.34),
-                      Colors.transparent,
+                      Color(0x2EFACC15),
+                      Color(0x1AFACC15),
+                      Color(0x0BFACC15),
+                      Color(0x04FACC15),
+                      Color(0x00FACC15),
                     ],
+                    stops: [0, 0.35, 0.62, 0.85, 1],
                   ),
                 ),
               ),
@@ -821,13 +822,6 @@ class _ProfileState extends State<_Profile>
                                       _goldB,
                                     ],
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Color(0x66D97706),
-                                      blurRadius: 44,
-                                      offset: Offset(0, 20),
-                                    ),
-                                  ],
                                 ),
                               ),
                             ),
@@ -886,9 +880,9 @@ class _ProfileState extends State<_Profile>
                             borderRadius: BorderRadius.circular(99),
                             boxShadow: const [
                               BoxShadow(
-                                color: Colors.black54,
-                                blurRadius: 18,
-                                offset: Offset(0, 8),
+                                color: Color(0x4D000000),
+                                blurRadius: 36,
+                                offset: Offset(0, 12),
                               ),
                             ],
                           ),
@@ -1221,9 +1215,6 @@ class _Education extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: const LinearGradient(colors: [_goldB, _goldA]),
               border: Border.all(color: _bg, width: 2),
-              boxShadow: [
-                BoxShadow(color: _goldB.withValues(alpha: 0.8), blurRadius: 12),
-              ],
             ),
           ),
         ),
@@ -1250,8 +1241,10 @@ class _Project {
     this.desc,
     this.tiles,
     this.liveUrl,
-    this.githubUrl,
-  );
+    this.githubUrl, {
+    this.iconUrl = '',
+    this.icon = Icons.apps_rounded,
+  });
   final String tag;
   final String name;
   final String badge;
@@ -1259,6 +1252,11 @@ class _Project {
   final List<String> tiles;
   final String liveUrl;
   final String githubUrl;
+
+  /// Real app icon (live URL) when the app has one; otherwise [icon]
+  /// is drawn in a Molten Gold tile.
+  final String iconUrl;
+  final IconData icon;
 }
 
 const _projects = [
@@ -1270,6 +1268,8 @@ const _projects = [
     ['3 dashboards · one theme', 'Supabase · RLS · Notifications'],
     'https://phintech-school-lms.web.app',
     'https://github.com/fahadRiaz008/phintech',
+    iconUrl: 'https://phintech-school-lms.web.app/icons/Icon-192.png',
+    icon: Icons.school_rounded,
   ),
   _Project(
     'FLUTTER WEB · 02',
@@ -1279,6 +1279,7 @@ const _projects = [
     ['Purchase → Received pipeline', 'Sales → Delivered pipeline'],
     'https://fahadriaz008.github.io/inventory-management-system/',
     'https://github.com/fahadRiaz008/inventory-management-system',
+    icon: Icons.inventory_2_rounded,
   ),
   _Project(
     'FINAL YEAR PROJECT · 03',
@@ -1288,6 +1289,8 @@ const _projects = [
     ['Mess-card verified meals', 'Unit-price monthly billing'],
     'https://mess-managemnt-7b196.web.app',
     'https://github.com/alizainanwar/mess_management_system',
+    iconUrl: 'https://mess-managemnt-7b196.web.app/icons/Icon-192.png',
+    icon: Icons.restaurant_rounded,
   ),
   _Project(
     'MOBILE APP · 04',
@@ -1297,6 +1300,7 @@ const _projects = [
     ['Realtime 1-on-1 chat', 'Presence · Receipts'],
     '',
     'https://github.com/fahadRiaz008',
+    icon: Icons.chat_bubble_rounded,
   ),
 ];
 
@@ -1431,6 +1435,45 @@ class _ProjectsState extends State<_Projects> {
   );
 }
 
+class _ProjectIcon extends StatelessWidget {
+  const _ProjectIcon(this.project);
+  final _Project project;
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        gradient: _goldGrad,
+        borderRadius: BorderRadius.circular(13),
+      ),
+      child: Icon(project.icon, size: 24, color: const Color(0xFF14100A)),
+    );
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        border: Border.all(color: _goldB.withValues(alpha: 0.35)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: project.iconUrl.isEmpty
+            ? fallback
+            : Image.network(
+                project.iconUrl,
+                width: 46,
+                height: 46,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => fallback,
+                loadingBuilder: (_, child, progress) =>
+                    progress == null ? child : fallback,
+              ),
+      ),
+    );
+  }
+}
+
 class _ProjectCard extends StatelessWidget {
   const _ProjectCard({
     required this.project,
@@ -1457,18 +1500,12 @@ class _ProjectCard extends StatelessWidget {
             color: _goldB.withValues(alpha: active ? 0.85 : 0.45),
           ),
           borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            const BoxShadow(
-              color: Colors.black54,
-              blurRadius: 36,
-              offset: Offset(0, 22),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x59000000),
+              blurRadius: 64,
+              offset: Offset(0, 28),
             ),
-            if (active)
-              BoxShadow(
-                color: _goldA.withValues(alpha: 0.4),
-                blurRadius: 44,
-                offset: const Offset(0, 18),
-              ),
           ],
         ),
         child: Container(
@@ -1516,9 +1553,17 @@ class _ProjectCard extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(project.name, style: _t(17, FontWeight.w900)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  _ProjectIcon(project),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(project.name, style: _t(17, FontWeight.w900)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               Text(
                 project.desc,
                 style: _t(11.5, FontWeight.w500, _muted).copyWith(height: 1.55),
@@ -1655,12 +1700,6 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: _goldB.withValues(alpha: 0.55),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _goldB.withValues(alpha: 0.7),
-                              blurRadius: 10,
-                            ),
-                          ],
                         ),
                       ),
                     ),
@@ -1736,9 +1775,9 @@ class _FloatingChipState extends State<_FloatingChip> {
               borderRadius: BorderRadius.circular(99),
               boxShadow: const [
                 BoxShadow(
-                  color: Colors.black54,
-                  blurRadius: 22,
-                  offset: Offset(0, 12),
+                  color: Color(0x4D000000),
+                  blurRadius: 40,
+                  offset: Offset(0, 16),
                 ),
               ],
             ),
@@ -1822,12 +1861,6 @@ class _Experience extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: _goldB,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _goldB.withValues(alpha: 0.7),
-                                  blurRadius: 12,
-                                ),
-                              ],
                             ),
                           ),
                         ),
@@ -1933,11 +1966,11 @@ class _ContactState extends State<_Contact>
           ],
         ),
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
-            color: _goldA.withValues(alpha: 0.32),
-            blurRadius: 48,
-            offset: const Offset(0, 24),
+            color: Color(0x66000000),
+            blurRadius: 64,
+            offset: Offset(0, 28),
           ),
         ],
       ),
@@ -1962,16 +1995,11 @@ class _ContactState extends State<_Contact>
                     top: -140 + t * 50,
                     right: -90 - t * 70,
                     child: Container(
-                      width: 340,
-                      height: 340,
+                      width: 480,
+                      height: 480,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            _goldB.withValues(alpha: 0.26),
-                            Colors.transparent,
-                          ],
-                        ),
+                        gradient: _softRadial(_goldB, 0.16),
                       ),
                     ),
                   );
@@ -2002,13 +2030,6 @@ class _ContactState extends State<_Contact>
                                 _goldB,
                               ],
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x66D97706),
-                                blurRadius: 30,
-                                offset: Offset(0, 12),
-                              ),
-                            ],
                           ),
                           child: ClipOval(
                             child: Image.asset(
@@ -2037,12 +2058,6 @@ class _ContactState extends State<_Contact>
                               shape: BoxShape.circle,
                               color: _goldB,
                               border: Border.all(color: _bg, width: 2.5),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _goldB.withValues(alpha: 0.8),
-                                  blurRadius: 10,
-                                ),
-                              ],
                             ),
                           ),
                         ),
@@ -2136,9 +2151,9 @@ class _BottomNav extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-            color: Colors.black54,
-            blurRadius: 24,
-            offset: Offset(0, 12),
+            color: Color(0x4D000000),
+            blurRadius: 44,
+            offset: Offset(0, 16),
           ),
         ],
       ),
