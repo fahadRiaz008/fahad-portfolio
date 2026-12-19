@@ -32,7 +32,7 @@
         ]
       },
       {
-        "source": "/favicon-fahad.png",
+        "source": "/favicon-fahad*.png",
         "headers": [
           {
             "key": "Cache-Control",
