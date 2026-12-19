@@ -86,32 +86,68 @@ class _VisibilityTriggerState extends State<_VisibilityTrigger> {
   Widget build(BuildContext context) => widget.builder(_visible);
 }
 
-/// Scroll-reveal entrance: fade + rise, with optional stagger delay.
-class _Reveal extends StatelessWidget {
+/// Soft scroll glide (Manahil-style): fade + rise + slight scale, scrubbed
+/// by scroll position so sections glide in as you scroll down. Hero exempt.
+class _Reveal extends StatefulWidget {
   const _Reveal({required this.child, this.delayMs = 0});
   final Widget child;
   final int delayMs;
   @override
-  Widget build(BuildContext context) => _VisibilityTrigger(
-    builder: (visible) => TweenAnimationBuilder<double>(
-      tween: Tween(end: visible ? 1 : 0),
-      duration: Duration(milliseconds: 750 + delayMs),
-      curve: Curves.easeOutCubic,
-      builder: (_, v, child) {
-        final t = delayMs == 0
-            ? v
-            : ((v * (750 + delayMs) - delayMs) / 750).clamp(0.0, 1.0);
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, 30 * (1 - t)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
-    ),
-  );
+  State<_Reveal> createState() => _RevealState();
+}
+
+class _RevealState extends State<_Reveal> {
+  ScrollPosition? _pos;
+  double _t = 0;
+  bool _done = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (pos != _pos) {
+      _pos?.removeListener(_check);
+      _pos = pos;
+      _pos?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_done || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final vh = MediaQuery.sizeOf(context).height;
+    // Glide window: starts entering at 98% vh, settled by 62% vh.
+    final raw = ((vh * 0.98 - top) / (vh * 0.36)).clamp(0.0, 1.0);
+    final eased = Curves.easeOutCubic.transform(raw);
+    if (eased >= 1) {
+      _done = true;
+      _pos?.removeListener(_check);
+    }
+    if ((eased - _t).abs() > 0.004) setState(() => _t = eased);
+  }
+
+  @override
+  void dispose() {
+    _pos?.removeListener(_check);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = _t;
+    return RepaintBoundary(
+      child: Opacity(
+        opacity: 0.12 + 0.88 * t,
+        child: Transform.translate(
+          offset: Offset(0, 44 * (1 - t)),
+          child: Transform.scale(scale: 0.985 + 0.015 * t, child: widget.child),
+        ),
+      ),
+    );
+  }
 }
 
 /// Hover lift only (web) — no glow/light; harmless on touch.
@@ -358,8 +394,25 @@ class _GoldGlowsState extends State<_GoldGlows>
   );
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: AnimatedBuilder(
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    if (mobile) {
+      // Static glows on phone: zero per-frame paint cost.
+      return IgnorePointer(
+        child: RepaintBoundary(
+          child: Stack(
+            children: [
+              Positioned(top: -160, right: -120, child: _blob(680, _goldA, 0.11)),
+              Positioned(top: 640, left: -190, child: _blob(620, _goldB, 0.05)),
+              Positioned(bottom: -220, right: -80, child: _blob(580, _goldA, 0.07)),
+            ],
+          ),
+        ),
+      );
+    }
+    return IgnorePointer(
+    child: RepaintBoundary(
+      child: AnimatedBuilder(
       animation: Listenable.merge([_c, widget.scroll]),
       builder: (_, __) {
         final mobile = MediaQuery.sizeOf(context).width < 760;
@@ -387,8 +440,10 @@ class _GoldGlowsState extends State<_GoldGlows>
           ],
         );
       },
+      ),
     ),
-  );
+    );
+  }
 }
 
 /// Slow gold marquee strip, like the reference portfolio's inner motion.
