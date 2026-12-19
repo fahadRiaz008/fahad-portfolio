@@ -1724,6 +1724,7 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
   Offset _pointerVel = Offset.zero;
   DateTime _pointerSeen = DateTime.fromMillisecondsSinceEpoch(0);
   double _lastStep = -1;
+  bool _mobile = false;
 
   @override
   void dispose() {
@@ -1731,21 +1732,41 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  Size _chipSize(int i) {
+  // Phone layout: hand-placed for ~360px width so chips breathe instead
+  // of clamping/overlapping the wide web scatter.
+  static const _mobileHomes = [
+    (0.02, 0.02), // Flutter
+    (0.52, 0.10), // Supabase
+    (0.08, 0.24), // Firebase
+    (0.62, 0.34), // Dart
+    (0.30, 0.46), // GetX
+    (0.58, 0.58), // PostgreSQL
+    (0.02, 0.66), // REST APIs
+    (0.46, 0.80), // GitHub
+    (0.06, 0.86), // DSA · OOP
+  ];
+
+  double _font(int i, bool mobile) =>
+      mobile ? math.max(12.5, _skills[i].$2 - 2.5) : _skills[i].$2;
+
+  Size _chipSize(int i, [bool mobile = false]) {
     final label = _skills[i].$1;
-    final font = _skills[i].$2;
-    return Size(label.length * font * 0.66 + 40, font + 26);
+    final font = _font(i, mobile);
+    return Size(label.length * font * 0.66 + (mobile ? 34 : 40), font + 26);
   }
 
   Offset _home(int i, double w, double h, bool mobile) {
-    final size = _chipSize(i);
+    final size = _chipSize(i, mobile);
     final a = (_c.value + i / _skills.length) * math.pi * 2;
+    // Lively bob on phone too — same energy as web, slightly wider sway.
     final bob = Offset(
-      math.cos(a) * 3,
-      math.sin(a) * (5.0 + (i % 3) * 2.5) * (mobile ? 0.55 : 1),
+      math.cos(a) * (mobile ? 5 : 3),
+      math.sin(a) * (5.0 + (i % 3) * 2.5),
     );
-    final x = (_skills[i].$3 * w).clamp(0.0, math.max(0.0, w - size.width));
-    final y = _skills[i].$4 * (h - 56);
+    final fx = mobile ? _mobileHomes[i].$1 : _skills[i].$3;
+    final fy = mobile ? _mobileHomes[i].$2 : _skills[i].$4;
+    final x = (fx * w).clamp(0.0, math.max(0.0, w - size.width));
+    final y = fy * (h - 56);
     return Offset(x.toDouble(), y) + bob;
   }
 
@@ -1765,7 +1786,11 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     var best = double.infinity;
     for (var i = 0; i < _pos.length; i++) {
       final center =
-          _pos[i] + Offset(_chipSize(i).width / 2, _chipSize(i).height / 2);
+          _pos[i] +
+          Offset(
+            _chipSize(i, _mobile).width / 2,
+            _chipSize(i, _mobile).height / 2,
+          );
       final d = (center - local).distance;
       if (d < best) {
         best = d;
@@ -1773,16 +1798,18 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
       }
     }
     for (var i = 0; i < _pos.length; i++) {
-      final size = _chipSize(i);
+      final size = _chipSize(i, _mobile);
       final center = _pos[i] + Offset(size.width / 2, size.height / 2);
       final delta = center - local;
       final d = math.max(24.0, delta.distance);
-      final falloff = (1 - (d / 340)).clamp(0.0, 1.0);
+      final falloff = (1 - (d / (_mobile ? 260 : 340))).clamp(0.0, 1.0);
       if (i == nearest) {
-        _vel[i] += _pointerVel * 0.055;
+        _vel[i] += _pointerVel * (_mobile ? 0.085 : 0.055);
       } else {
         // Slide away from the finger, like liquid parting around it.
-        _vel[i] += (delta / d) * falloff * 26 + _pointerVel * falloff * 0.02;
+        _vel[i] +=
+            (delta / d) * falloff * (_mobile ? 42 : 26) +
+            _pointerVel * falloff * (_mobile ? 0.035 : 0.02);
       }
     }
   }
@@ -1814,7 +1841,7 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     if (pointerActive) {
       var best = double.infinity;
       for (var i = 0; i < _pos.length; i++) {
-        final size = _chipSize(i);
+        final size = _chipSize(i, mobile);
         final center = _pos[i] + Offset(size.width / 2, size.height / 2);
         final d = (center - _pointerLocal!).distance;
         if (d < best) {
@@ -1825,10 +1852,10 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     }
 
     for (var i = 0; i < _pos.length; i++) {
-      final size = _chipSize(i);
+      final size = _chipSize(i, mobile);
       final home = _home(i, w, h, mobile);
       // Spring home (gentle, liquid settle-back).
-      var accel = (home - _pos[i]) * 14;
+      var accel = (home - _pos[i]) * (mobile ? 11 : 14);
       if (pointerActive) {
         final center = _pos[i] + Offset(size.width / 2, size.height / 2);
         final delta = center - _pointerLocal!;
@@ -1837,14 +1864,14 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
           // Nearest chip is drawn toward the finger/cursor.
           final target =
               _pointerLocal! - Offset(size.width / 2, size.height / 2);
-          accel += (target - _pos[i]) * 22;
+          accel += (target - _pos[i]) * (mobile ? 34 : 22);
         } else {
           // Others part aside, stronger when closer.
-          final falloff = (1 - (d / 320)).clamp(0.0, 1.0);
-          accel += (delta / d) * falloff * falloff * 1500;
+          final falloff = (1 - (d / (mobile ? 240 : 320))).clamp(0.0, 1.0);
+          accel += (delta / d) * falloff * falloff * (mobile ? 2400 : 1500);
         }
       }
-      _vel[i] = (_vel[i] + accel * dt) * 0.90; // damping
+      _vel[i] = (_vel[i] + accel * dt) * (mobile ? 0.92 : 0.90);
       _pos[i] += _vel[i] * dt;
       // Clamp inside area with a soft bounce.
       final maxX = math.max(0.0, w - size.width);
@@ -1862,8 +1889,8 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
       var moved = false;
       for (var i = 0; i < _pos.length; i++) {
         for (var j = i + 1; j < _pos.length; j++) {
-          final si = _chipSize(i);
-          final sj = _chipSize(j);
+          final si = _chipSize(i, mobile);
+          final sj = _chipSize(j, mobile);
           final ri = Rect.fromLTWH(_pos[i].dx, _pos[i].dy, si.width, si.height);
           final rj = Rect.fromLTWH(_pos[j].dx, _pos[j].dy, sj.width, sj.height);
           final overlapX =
@@ -1893,7 +1920,7 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
         }
       }
       for (var i = 0; i < _pos.length; i++) {
-        final size = _chipSize(i);
+        final size = _chipSize(i, mobile);
         _pos[i] = Offset(
           _pos[i].dx.clamp(0.0, math.max(0.0, w - size.width)),
           _pos[i].dy.clamp(0.0, math.max(0.0, h - size.height)),
@@ -1914,76 +1941,85 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
         LayoutBuilder(
           builder: (_, c) {
             final w = c.maxWidth;
-            final h = mobile ? 400.0 : 350.0;
+            _mobile = mobile;
+            final h = mobile ? 440.0 : 350.0;
             final area = Size(w, h);
-            return Listener(
+            // Horizontal drags belong to the liquid skills; vertical
+            // drags still scroll the page.
+            return GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onPointerHover: (e) => _onPointer(e.localPosition, area),
-              onPointerDown: (e) => _onPointer(e.localPosition, area),
-              onPointerMove: (e) => _onPointer(e.localPosition, area),
-              child: SizedBox(
-                height: h,
-                child: AnimatedBuilder(
-                  animation: _c,
-                  builder: (_, __) {
-                    final pos = _positions(w, h, mobile: mobile);
-                    return Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned(
-                          left: w * 0.30,
-                          top: h * 0.08,
-                          child: Container(
-                            width: h * 0.84,
-                            height: h * 0.84,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: _goldB.withValues(alpha: 0.14),
-                              ),
-                            ),
-                          ),
-                        ),
-                        for (final d in const [
-                          (0.3, 0.2),
-                          (0.66, 0.55),
-                          (0.12, 0.55),
-                          (0.9, 0.3),
-                        ])
+              onHorizontalDragUpdate: (e) => _onPointer(e.localPosition, area),
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerHover: (e) => _onPointer(e.localPosition, area),
+                onPointerDown: (e) => _onPointer(e.localPosition, area),
+                onPointerMove: (e) => _onPointer(e.localPosition, area),
+                onPointerUp: (_) => _pointerVel = Offset.zero,
+                onPointerCancel: (_) => _pointerVel = Offset.zero,
+                child: SizedBox(
+                  height: h,
+                  child: AnimatedBuilder(
+                    animation: _c,
+                    builder: (_, __) {
+                      final pos = _positions(w, h, mobile: mobile);
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
                           Positioned(
-                            left: w * d.$1,
-                            top: h * d.$2,
+                            left: w * 0.30,
+                            top: h * 0.08,
                             child: Container(
-                              width: 6,
-                              height: 6,
+                              width: h * 0.84,
+                              height: h * 0.84,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: _goldB.withValues(alpha: 0.55),
+                                border: Border.all(
+                                  color: _goldB.withValues(alpha: 0.14),
+                                ),
                               ),
                             ),
                           ),
-                        for (var i = 0; i < _skills.length; i++)
-                          Positioned(
-                            left: pos[i].dx,
-                            top: pos[i].dy,
-                            child: _Reveal(
-                              delayMs: i * 90,
-                              child: _FloatingChip(
-                                label: _skills[i].$1,
-                                size: _skills[i].$2,
-                                rotation:
-                                    math.sin(
-                                      (_c.value + i / _skills.length) *
-                                          math.pi *
-                                          2,
-                                    ) *
-                                    0.03,
+                          for (final d in const [
+                            (0.3, 0.2),
+                            (0.66, 0.55),
+                            (0.12, 0.55),
+                            (0.9, 0.3),
+                          ])
+                            Positioned(
+                              left: w * d.$1,
+                              top: h * d.$2,
+                              child: Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: _goldB.withValues(alpha: 0.55),
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                          for (var i = 0; i < _skills.length; i++)
+                            Positioned(
+                              left: pos[i].dx,
+                              top: pos[i].dy,
+                              child: _Reveal(
+                                delayMs: i * 90,
+                                child: _FloatingChip(
+                                  label: _skills[i].$1,
+                                  size: _font(i, mobile),
+                                  rotation:
+                                      math.sin(
+                                        (_c.value + i / _skills.length) *
+                                            math.pi *
+                                            2,
+                                      ) *
+                                      0.03,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             );
