@@ -2,8 +2,8 @@ class AppAssets {
   AppAssets._();
 
   // Photo & Logo Placeholders
-  // To use your local photo, put your image at 'assets/images/profile.jpg' and register in pubspec.yaml
-  static const String profileImage = 'assets/images/profile.jpg';
+  // To use your local photo, put your image at 'assets/images/profile.webp' and register in pubspec.yaml
+  static const String profileImage = 'assets/images/profile.webp';
   static const String resumePdf = 'assets/docs/Fahad_Riaz_Resume.pdf';
 
   // Fallback high-res tech avatars / project mockups

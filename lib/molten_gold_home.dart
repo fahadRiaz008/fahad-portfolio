@@ -849,7 +849,7 @@ class _ProfileState extends State<_Profile>
                             ),
                             child: ClipOval(
                               child: Image.asset(
-                                'assets/images/profile.jpg',
+                                'assets/images/profile.webp',
                                 cacheWidth: 520,
                                 fit: BoxFit.cover,
                                 alignment: Alignment.topCenter,
@@ -2167,7 +2167,7 @@ class _ContactState extends State<_Contact>
                                 ),
                                 child: ClipOval(
                                   child: Image.asset(
-                                    'assets/images/profile.jpg',
+                                    'assets/images/profile.webp',
                                     cacheWidth: 260,
                                     fit: BoxFit.cover,
                                     alignment: Alignment.topCenter,

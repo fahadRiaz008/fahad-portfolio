@@ -125,7 +125,7 @@ class _HeroAvatarState extends State<HeroAvatar> with TickerProviderStateMixin {
                     child: Transform.translate(
                       offset: const Offset(0, 10),
                       child: Image.asset(
-                        'assets/images/profile.jpg',
+                        'assets/images/profile.webp',
                         fit: BoxFit.cover,
                         alignment: const Alignment(0, -0.85),
                         errorBuilder: (context, error, stackTrace) {
