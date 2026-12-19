@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -85,8 +86,11 @@ class _VisibilityTriggerState extends State<_VisibilityTrigger> {
   Widget build(BuildContext context) => widget.builder(_visible);
 }
 
-/// Soft scroll glide (Manahil-style): fade + rise + slight scale, scrubbed
-/// by scroll position so sections glide in as you scroll down. Hero exempt.
+/// Soft scroll glide (Manahil-style): when a section scrolls into view it
+/// glides in from below — fade + rise + slight scale over ~950ms with a
+/// soft ease-out, staggered by [delayMs]. Time-based (not scroll-scrubbed)
+/// so the motion plays while the content is actually on screen; the old
+/// scrubbed version finished below the fold and looked removed. Hero exempt.
 class _Reveal extends StatefulWidget {
   const _Reveal({required this.child, this.delayMs = 0});
   final Widget child;
@@ -95,10 +99,19 @@ class _Reveal extends StatefulWidget {
   State<_Reveal> createState() => _RevealState();
 }
 
-class _RevealState extends State<_Reveal> {
+class _RevealState extends State<_Reveal>
+    with SingleTickerProviderStateMixin {
   ScrollPosition? _pos;
-  double _t = 0;
-  bool _done = false;
+  bool _started = false;
+  Timer? _delay;
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 950),
+  );
+  late final Animation<double> _anim = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeOutCubic,
+  );
 
   @override
   void didChangeDependencies() {
@@ -113,38 +126,55 @@ class _RevealState extends State<_Reveal> {
   }
 
   void _check() {
-    if (_done || !mounted) return;
+    if (_started || !mounted) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final top = box.localToGlobal(Offset.zero).dy;
     final vh = MediaQuery.sizeOf(context).height;
-    // Glide window: starts entering at 98% vh, settled by 62% vh.
-    final raw = ((vh * 0.98 - top) / (vh * 0.36)).clamp(0.0, 1.0);
-    final eased = Curves.easeOutCubic.transform(raw);
-    if (eased >= 1) {
-      _done = true;
+    // Start once the section top is inside the lower part of the screen,
+    // so the whole glide is visible as you scroll down to it.
+    if (top < vh * 0.90) {
+      _started = true;
       _pos?.removeListener(_check);
+      if (widget.delayMs > 0) {
+        _delay = Timer(Duration(milliseconds: widget.delayMs), () {
+          if (mounted) _ctrl.forward();
+        });
+      } else {
+        _ctrl.forward();
+      }
     }
-    if ((eased - _t).abs() > 0.004) setState(() => _t = eased);
   }
 
   @override
   void dispose() {
     _pos?.removeListener(_check);
+    _delay?.cancel();
+    _ctrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = _t;
-    return RepaintBoundary(
-      child: Opacity(
-        opacity: 0.12 + 0.88 * t,
-        child: Transform.translate(
-          offset: Offset(0, 44 * (1 - t)),
-          child: Transform.scale(scale: 0.985 + 0.015 * t, child: widget.child),
-        ),
-      ),
+    return AnimatedBuilder(
+      animation: _anim,
+      child: widget.child,
+      builder: (_, child) {
+        final t = _anim.value;
+        if (t >= 1) return RepaintBoundary(child: child);
+        return RepaintBoundary(
+          child: Opacity(
+            opacity: t,
+            child: Transform.translate(
+              offset: Offset(0, 56 * (1 - t)),
+              child: Transform.scale(
+                scale: 0.98 + 0.02 * t,
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -241,6 +271,21 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
       s: GlobalKey(),
   };
 
+  // Nav active section: set instantly on tap, then kept in sync by
+  // scroll-spy as the user scrolls (mobile bottom bar + web pill nav).
+  String _active = 'home';
+  bool _programmaticScroll = false;
+  static const _spyOrder = [
+    'home',
+    'about',
+    'education',
+    'projects',
+    'skills',
+    'experience',
+    'resume',
+    'contact',
+  ];
+
   bool _precached = false;
   // Below-fold sections build one frame after the hero, so the first frame
   // (nav + hero ring/pic) is light and animates immediately instead of
@@ -261,6 +306,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_spy);
     if (widget.initialProject != null) {
       _belowReady = true; // deep link: projects must exist immediately
     } else {
@@ -278,19 +324,49 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
   }
 
   void _go(String s) {
+    // Light the tapped icon immediately; scroll-spy takes over again
+    // once the animated scroll lands.
+    if (_active != s) setState(() => _active = s);
     final ctx = _keys[s]?.currentContext;
     if (ctx != null) {
+      _programmaticScroll = true;
       Scrollable.ensureVisible(
         ctx,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
         alignment: 0.02,
-      );
+      ).whenComplete(() {
+        // No spy run here: the tapped section stays lit even if the
+        // next section is also on screen (e.g. Resume above Contact).
+        // Scroll-spy resumes on the user's next manual scroll.
+        _programmaticScroll = false;
+      });
     }
+  }
+
+  /// Scroll-spy: the last section whose top has crossed 45% of the
+  /// viewport is active; at the very bottom, Contact is active.
+  void _spy() {
+    if (_programmaticScroll || !mounted || !_scroll.hasClients) return;
+    final vh = MediaQuery.sizeOf(context).height;
+    var current = 'home';
+    if (_scroll.position.pixels >=
+        _scroll.position.maxScrollExtent - 4) {
+      current = 'contact';
+    } else {
+      for (final s in _spyOrder) {
+        final ctx = _keys[s]?.currentContext;
+        final box = ctx?.findRenderObject() as RenderBox?;
+        if (box == null || !box.hasSize) continue;
+        if (box.localToGlobal(Offset.zero).dy <= vh * 0.45) current = s;
+      }
+    }
+    if (current != _active) setState(() => _active = current);
   }
 
   @override
   void dispose() {
+    _scroll.removeListener(_spy);
     _scroll.dispose();
     super.dispose();
   }
@@ -321,7 +397,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
             controller: _scroll,
             child: Column(
               children: [
-                _Nav(mobile: mobile, pad: pad, go: _go),
+                _Nav(mobile: mobile, pad: pad, go: _go, active: _active),
                 section('home', _Hero(mobile: mobile, go: _go), reveal: false),
                 const _Marquee(),
                 if (_belowReady) ...[
@@ -356,7 +432,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
               left: 14,
               right: 14,
               bottom: 12 + MediaQuery.viewPaddingOf(context).bottom,
-              child: _BottomNav(go: _go),
+              child: _BottomNav(go: _go, active: _active),
             ),
         ],
       ),
@@ -584,10 +660,16 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _Nav extends StatelessWidget {
-  const _Nav({required this.mobile, required this.pad, required this.go});
+  const _Nav({
+    required this.mobile,
+    required this.pad,
+    required this.go,
+    required this.active,
+  });
   final bool mobile;
   final double pad;
   final void Function(String) go;
+  final String active;
   @override
   Widget build(BuildContext context) {
     const links = [
@@ -630,7 +712,14 @@ class _Nav extends StatelessWidget {
                       child: IconButton(
                         onPressed: () => go(l.$2),
                         icon: Icon(l.$3, size: 22),
-                        color: const Color(0xFFCFD2DC),
+                        color: active == l.$2
+                            ? _goldB
+                            : const Color(0xFFCFD2DC),
+                        style: IconButton.styleFrom(
+                          backgroundColor: active == l.$2
+                              ? _goldB.withValues(alpha: 0.16)
+                              : Colors.transparent,
+                        ),
                         hoverColor: _goldB.withValues(alpha: 0.14),
                         splashColor: _goldB.withValues(alpha: 0.2),
                         tooltip: l.$1,
@@ -2535,8 +2624,9 @@ class _ContactState extends State<_Contact>
 }
 
 class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.go});
+  const _BottomNav({required this.go, required this.active});
   final void Function(String) go;
+  final String active;
   @override
   Widget build(BuildContext context) {
     const items = [
@@ -2568,7 +2658,9 @@ class _BottomNav extends StatelessWidget {
                       items[i].$3,
                       size: 24,
                       semanticLabel: items[i].$1,
-                      color: i == 0 ? _goldB : const Color(0xFFA89A7D),
+                      color: active == items[i].$2
+                          ? _goldB
+                          : const Color(0xFFA89A7D),
                     ),
                   ),
                 ),

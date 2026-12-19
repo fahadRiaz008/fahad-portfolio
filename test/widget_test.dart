@@ -83,7 +83,10 @@ void main() {
       500,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.pump(const Duration(milliseconds: 1200));
+    // Let staggered chip glide-ins settle before measuring.
+    for (var k = 0; k < 14; k++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
 
     const labels = [
       'Flutter',
@@ -295,6 +298,137 @@ void main() {
     }
     // Icons sit in bottom 90px: bar is compact, not huge.
     expect(barTop, greaterThan(844 - 90));
+    tester.takeException();
+    addTearDown(tester.view.reset);
+  });
+
+  testWidgets('Soft scroll glide plays on mobile and web', (tester) async {
+    for (final size in [const Size(390, 844), const Size(1280, 900)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(FahadPortfolioApp(key: ValueKey(size.width)));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final heading = find.text('Real systems, shipped.');
+      double revealOpacity() {
+        final f = find.ancestor(
+          of: heading,
+          matching: find.byType(Opacity),
+        );
+        if (f.evaluate().isEmpty) return 1;
+        return tester.widget<Opacity>(f.first).opacity;
+      }
+
+      // Below the fold: section hidden, waiting to glide in.
+      expect(revealOpacity(), 0, reason: 'width ${size.width} pre-scroll');
+
+      // Scroll it into the lower screen; glide should start and be
+      // mid-flight (partial opacity, still offset below final spot).
+      final dy = tester.getCenter(heading).dy;
+      final pos = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      pos.jumpTo(pos.pixels + dy - size.height * 0.7);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      final midOpacity = revealOpacity();
+      expect(midOpacity, greaterThan(0), reason: 'width ${size.width} mid');
+      expect(midOpacity, lessThan(1), reason: 'width ${size.width} mid');
+      final midDy = tester.getCenter(heading).dy;
+
+      // Glide settles: fully opaque, risen to final position.
+      await tester.pump(const Duration(milliseconds: 1200));
+      expect(revealOpacity(), 1, reason: 'width ${size.width} settled');
+      final endDy = tester.getCenter(heading).dy;
+      expect(midDy - endDy, greaterThan(5),
+          reason: 'width ${size.width} rise');
+      tester.takeException();
+    }
+    addTearDown(tester.view.reset);
+  });
+
+  testWidgets('Nav active icon lights gold on tap and scroll-spy',
+      (tester) async {
+    const gold = Color(0xFFFACC15);
+    // Mobile bottom bar: tap each icon, it turns gold, Home un-lights.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const FahadPortfolioApp(key: ValueKey('m')));
+    await tester.pump(const Duration(milliseconds: 300));
+    const mobileIcons = [
+      Icons.school_outlined,
+      Icons.rocket_launch_outlined,
+      Icons.description_outlined,
+      Icons.handshake_outlined,
+      Icons.home_outlined,
+    ];
+    Color? iconColor(IconData i) =>
+        tester.widget<Icon>(find.byIcon(i)).color;
+    expect(iconColor(Icons.home_outlined), gold);
+    for (final icon in mobileIcons) {
+      await tester.tap(find.byIcon(icon));
+      for (var k = 0; k < 12; k++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Drain pre-existing test-font overflow notes from scrolled cards.
+      while (tester.takeException() != null) {}
+      expect(iconColor(icon), gold, reason: '$icon should be gold');
+      if (icon != Icons.home_outlined) {
+        expect(iconColor(Icons.home_outlined), isNot(gold),
+            reason: 'Home should un-light when $icon tapped');
+      }
+    }
+    // Scroll-spy: jump mid-page, active leaves Home on its own.
+    final pos = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    pos.jumpTo(pos.maxScrollExtent * 0.45);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(iconColor(Icons.home_outlined), isNot(gold),
+        reason: 'scroll-spy should move active off Home');
+    final goldCount = [
+      Icons.home_outlined,
+      Icons.school_outlined,
+      Icons.rocket_launch_outlined,
+      Icons.description_outlined,
+      Icons.handshake_outlined,
+    ].where((i) => iconColor(i) == gold).length;
+    expect(goldCount, 1, reason: 'exactly one bottom icon gold');
+    await tester.pump(const Duration(milliseconds: 1500));
+    tester.takeException();
+
+    // Web pill nav: tap each icon, its IconButton turns gold.
+    tester.view.physicalSize = const Size(1280, 900);
+    await tester.pumpWidget(const FahadPortfolioApp(key: ValueKey('w')));
+    await tester.pump(const Duration(milliseconds: 300));
+    const webIcons = [
+      Icons.person_outline,
+      Icons.school_outlined,
+      Icons.bolt_outlined,
+      Icons.rocket_launch_outlined,
+      Icons.timeline_outlined,
+      Icons.description_outlined,
+    ];
+    for (final icon in webIcons) {
+      // Web nav scrolls with the page; return to top to tap it.
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pump(const Duration(milliseconds: 200));
+      while (tester.takeException() != null) {}
+      final f = find.byIcon(icon).first;
+      await tester.tap(f);
+      for (var k = 0; k < 12; k++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      while (tester.takeException() != null) {}
+      final btn = tester.widget<IconButton>(
+        find.ancestor(of: f, matching: find.byType(IconButton)).first,
+      );
+      expect(btn.color, gold, reason: 'web $icon should be gold');
+    }
+    await tester.pump(const Duration(milliseconds: 1500));
     tester.takeException();
     addTearDown(tester.view.reset);
   });
