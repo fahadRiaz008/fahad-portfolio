@@ -11,7 +11,7 @@ class AppStrings {
 
   static const String location = "Hafizabad, Punjab, Pakistan";
   static const String phone = "+92 319 4432153";
-  static const String email = "fahadriaz952@gmail.com";
+  static const String email = "riazfahad952@gmail.com";
   static const String linkedinUrl = "https://linkedin.com/in/fahad-riaz008";
   static const String linkedinUsername = "fahad-riaz008";
   static const String githubUrl = "https://github.com/fahadriaz008";
