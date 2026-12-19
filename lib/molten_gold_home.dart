@@ -1286,8 +1286,8 @@ const _projects = [
     'FYP · A+',
     'Hostel mess system for University of Gujrat — attendance, billing, daily menu.',
     ['Mess-card verified meals', 'Unit-price monthly billing'],
-    '',
-    'https://github.com/fahadRiaz008',
+    'https://mess-managemnt-7b196.web.app',
+    'https://github.com/alizainanwar/mess_management_system',
   ),
   _Project(
     'MOBILE APP · 04',
