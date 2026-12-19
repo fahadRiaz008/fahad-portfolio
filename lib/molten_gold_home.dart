@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'core/utils/analytics.dart';
 import 'core/utils/url_helper.dart';
@@ -14,7 +13,13 @@ const _muted = Color(0xFFC9BFA5);
 const _goldGrad = LinearGradient(colors: [_goldA, _goldB]);
 
 TextStyle _t(double size, FontWeight w, [Color c = _ink]) =>
-    GoogleFonts.poppins(fontSize: size, fontWeight: w, color: c, height: 1.25);
+    TextStyle(
+      fontFamily: 'Poppins',
+      fontSize: size,
+      fontWeight: w,
+      color: c,
+      height: 1.25,
+    );
 
 Widget _goldText(String text, double size, FontWeight w) => ShaderMask(
   shaderCallback: (r) => _goldGrad.createShader(r),
@@ -524,11 +529,11 @@ class _Nav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const links = [
-      ('About', 'about', Icons.person_outline_rounded),
+      ('About', 'about', Icons.person_outline),
       ('Education', 'education', Icons.school_outlined),
       ('Skills', 'skills', Icons.bolt_outlined),
-      ('Projects', 'projects', Icons.work_outline_rounded),
-      ('Experience', 'experience', Icons.timeline_rounded),
+      ('Projects', 'projects', Icons.rocket_launch_outlined),
+      ('Experience', 'experience', Icons.timeline_outlined),
       ('Resume', 'resume', Icons.description_outlined),
     ];
     return Padding(
@@ -2446,9 +2451,9 @@ class _BottomNav extends StatelessWidget {
     const items = [
       ('Home', 'home', Icons.home_outlined),
       ('Education', 'education', Icons.school_outlined),
-      ('Projects', 'projects', Icons.work_outline_rounded),
+      ('Projects', 'projects', Icons.rocket_launch_outlined),
       ('Resume', 'resume', Icons.description_outlined),
-      ('Hire', 'contact', Icons.mail_outline_rounded),
+      ('Hire', 'contact', Icons.handshake_outlined),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

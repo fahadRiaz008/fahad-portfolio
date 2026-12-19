@@ -49,7 +49,8 @@
   <link rel="preload" as="image" href="assets/assets/images/profile.webp" type="image/webp" fetchpriority="high">
   <style>
     html,body{background:#0A0A08;margin:0}
-    #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(640px 420px at 50% 38%,rgba(217,119,6,.20),rgba(217,119,6,.07) 42%,rgba(10,10,8,0) 72%),radial-gradient(900px 560px at 85% -10%,rgba(250,204,21,.10),rgba(10,10,8,0) 65%),#0A0A08;transition:opacity .35s ease}
+    @font-face{font-family:Poppins;src:url('assets/assets/fonts/Poppins-ExtraBold.ttf') format('truetype');font-weight:800;font-display:swap}
+    #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;font-family:Poppins,Arial,Helvetica,sans-serif;background:radial-gradient(640px 420px at 50% 38%,rgba(217,119,6,.20),rgba(217,119,6,.07) 42%,rgba(10,10,8,0) 72%),radial-gradient(900px 560px at 85% -10%,rgba(250,204,21,.10),rgba(10,10,8,0) 65%),#0A0A08;transition:opacity .35s ease}
     #splash .picwrap{position:relative;width:132px;height:132px;animation:splashFloat 3.2s ease-in-out infinite}
     @keyframes splashFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
     #splash .picwrap:before{content:"";position:absolute;inset:-13px;border-radius:50%;border:1.5px dashed rgba(250,204,21,.5);animation:splashSpinR 14s linear infinite}
