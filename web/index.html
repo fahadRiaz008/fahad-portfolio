@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -23,6 +23,8 @@
   <meta name="keywords" content="Fahad Riaz, Flutter Developer, Software Engineer, Mobile App Developer, Firebase, Dart, Portfolio">
   <meta name="author" content="Fahad Riaz">
   <meta name="theme-color" content="#0A0A08">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://fahad-portfolio-547d5.web.app/">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Fahad Riaz | Software Engineer & Mobile App Developer">
@@ -46,10 +48,6 @@
   <title>Fahad Riaz | Flutter Developer & Software Engineer</title>
   <link rel="manifest" href="manifest.json?v=4">
   <link rel="preload" as="image" href="assets/assets/images/profile.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/assets/fonts/Poppins-Medium.ttf">
-  <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/assets/fonts/Poppins-Bold.ttf">
-  <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/assets/fonts/Poppins-ExtraBold.ttf">
-  <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/assets/fonts/Poppins-Black.ttf">
   <style>
     html,body{background:#0A0A08;margin:0}
     @font-face{font-family:Poppins;src:url('assets/assets/fonts/Poppins-ExtraBold.ttf') format('truetype');font-weight:800;font-display:swap}
@@ -72,14 +70,14 @@
   </style>
 </head>
 <body>
-  <div id="splash"><div class="picwrap"><div class="ring"></div><img src="assets/assets/images/profile.webp" alt="Fahad Riaz" fetchpriority="high"></div><div class="name">Fahad <span>Riaz</span></div><div class="role">Software Engineer · Mobile App Developer</div><div class="bar"><i></i></div><div class="open">● Open to Work</div></div>
+  <div id="splash"><div class="picwrap"><div class="ring"></div><img src="profile-splash.webp" alt="Fahad Riaz" width="264" height="264" fetchpriority="high"></div><div class="name">Fahad <span>Riaz</span></div><div class="role">Software Engineer · Mobile App Developer</div><div class="bar"><i></i></div><div class="open">● Open to Work</div></div>
   <script>
     (function(){var done=false;function hide(){if(done)return;done=true;var el=document.getElementById('splash');if(el){el.style.opacity='0';setTimeout(function(){el.remove()},520);}}
     window.addEventListener('flutter-first-frame',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(hide,450);});});});
     setTimeout(hide,12000);})();
   </script>
   <!-- Google Analytics 4 -->
-  <script>window.addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-HWKXYH3S31';document.head.appendChild(s);},2500);});</script>
+  <script>var gaLoaded=false;function loadGA(){if(gaLoaded)return;gaLoaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-HWKXYH3S31';document.head.appendChild(s);}window.addEventListener('load',function(){setTimeout(loadGA,4000);});['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,loadGA,{once:true,passive:true});});</script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-HWKXYH3S31');</script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
