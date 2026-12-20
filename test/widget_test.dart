@@ -363,6 +363,15 @@ void main() {
           reason: 'width ${size.width} replay mid');
       await tester.pump(const Duration(milliseconds: 1200));
       expect(revealOpacity(), 1, reason: 'width ${size.width} replay done');
+
+      // Small up/down wiggle while still on screen must NOT restart it:
+      // one animation per entry, never twice.
+      pos.jumpTo(pos.pixels + 120);
+      await tester.pump();
+      pos.jumpTo(pos.pixels - 120);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(revealOpacity(), 1,
+          reason: 'width ${size.width} no restart on wiggle');
       tester.takeException();
     }
     addTearDown(tester.view.reset);

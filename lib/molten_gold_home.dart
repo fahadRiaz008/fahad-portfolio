@@ -102,8 +102,7 @@ class _Reveal extends StatefulWidget {
   State<_Reveal> createState() => _RevealState();
 }
 
-class _RevealState extends State<_Reveal>
-    with SingleTickerProviderStateMixin {
+class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
   ScrollPosition? _pos;
   bool _inView = false;
   Timer? _delay;
@@ -139,7 +138,7 @@ class _RevealState extends State<_Reveal>
       // Reset only once fully out of view (with a small margin), so the
       // glide replays on the next entry from either direction — but never
       // restarts while any part is still on screen.
-      if (bottom < -24 || top > vh + 24) {
+      if (bottom < -160 || top > vh + 160) {
         _inView = false;
         _delay?.cancel();
         _ctrl.reset();
@@ -149,7 +148,7 @@ class _RevealState extends State<_Reveal>
     // Start once the section top is inside the lower part of the screen
     // (or its bottom enters from above when scrolling up), so the whole
     // glide is visible as you scroll to it.
-    if (top < vh * 0.94 && bottom > vh * 0.06) {
+    if (top < vh * 0.90 && bottom > vh * 0.10) {
       _inView = true;
       if (widget.delayMs > 0) {
         _delay = Timer(Duration(milliseconds: widget.delayMs), () {
@@ -182,10 +181,7 @@ class _RevealState extends State<_Reveal>
             opacity: t,
             child: Transform.translate(
               offset: Offset(0, 80 * (1 - t)),
-              child: Transform.scale(
-                scale: 0.98 + 0.02 * t,
-                child: child,
-              ),
+              child: Transform.scale(scale: 0.98 + 0.02 * t, child: child),
             ),
           ),
         );
@@ -292,13 +288,13 @@ class _CountUpState extends State<_CountUp>
     final bottom = top + box.size.height;
     final vh = MediaQuery.sizeOf(context).height;
     if (_inView) {
-      if (bottom < -24 || top > vh + 24) {
+      if (bottom < -160 || top > vh + 160) {
         _inView = false;
         _ctrl.reset();
       }
       return;
     }
-    if (top < vh * 0.94 && bottom > vh * 0.06) {
+    if (top < vh * 0.90 && bottom > vh * 0.10) {
       _inView = true;
       _ctrl.forward(from: 0);
     }
@@ -424,8 +420,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
     if (_programmaticScroll || !mounted || !_scroll.hasClients) return;
     final vh = MediaQuery.sizeOf(context).height;
     var current = 'home';
-    if (_scroll.position.pixels >=
-        _scroll.position.maxScrollExtent - 4) {
+    if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 4) {
       current = 'contact';
     } else {
       for (final s in _spyOrder) {
@@ -1277,6 +1272,14 @@ class _Stats extends StatefulWidget {
 
 class _StatsState extends State<_Stats> {
   int _page = 0;
+  final _pageCtrl = PageController(viewportFraction: 0.72);
+
+  @override
+  void dispose() {
+    _pageCtrl.dispose();
+    super.dispose();
+  }
+
   static const _items = [
     ('Live', 'Systems deployed on web & Android'),
     ('3.38', 'BS Software Engineering CGPA'),
@@ -1309,12 +1312,7 @@ class _StatsState extends State<_Stats> {
         children: [
           for (var i = 0; i < _items.length; i++) ...[
             if (i > 0) const SizedBox(width: 12),
-            Expanded(
-              child: _Reveal(
-                delayMs: i * 120,
-                child: SizedBox(height: 104, child: _card(_items[i])),
-              ),
-            ),
+            Expanded(child: SizedBox(height: 104, child: _card(_items[i]))),
           ],
         ],
       );
@@ -1324,7 +1322,7 @@ class _StatsState extends State<_Stats> {
         SizedBox(
           height: 104,
           child: PageView.builder(
-            controller: PageController(viewportFraction: 0.72),
+            controller: _pageCtrl,
             itemCount: _items.length,
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (_, i) => Padding(
@@ -1437,10 +1435,7 @@ class _Education extends StatelessWidget {
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(height: 14),
-                  _Reveal(
-                    delayMs: i * 130,
-                    child: _HoverLift(child: _eduCard(_items[i])),
-                  ),
+                  _HoverLift(child: _eduCard(_items[i])),
                 ],
               ],
             ),
@@ -2260,19 +2255,16 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
                             Positioned(
                               left: pos[i].dx,
                               top: pos[i].dy,
-                              child: _Reveal(
-                                delayMs: i * 90,
-                                child: _FloatingChip(
-                                  label: _skills[i].$1,
-                                  size: _font(i, mobile),
-                                  rotation:
-                                      math.sin(
-                                        (_c.value + i / _skills.length) *
-                                            math.pi *
-                                            2,
-                                      ) *
-                                      0.03,
-                                ),
+                              child: _FloatingChip(
+                                label: _skills[i].$1,
+                                size: _font(i, mobile),
+                                rotation:
+                                    math.sin(
+                                      (_c.value + i / _skills.length) *
+                                          math.pi *
+                                          2,
+                                    ) *
+                                    0.03,
                               ),
                             ),
                         ],
@@ -2376,45 +2368,42 @@ class _Experience extends StatelessWidget {
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(height: 20),
-                  _Reveal(
-                    delayMs: i * 130,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _items[i].$1,
-                              style: _t(10.5, FontWeight.w900, _goldB),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(_items[i].$2, style: _t(15, FontWeight.w800)),
-                            const SizedBox(height: 3),
-                            Text(
-                              _items[i].$3,
-                              style: _t(
-                                12,
-                                FontWeight.w500,
-                                _muted,
-                              ).copyWith(height: 1.55),
-                            ),
-                          ],
-                        ),
-                        Positioned(
-                          left: -26,
-                          top: 4,
-                          child: Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _goldB,
-                            ),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _items[i].$1,
+                            style: _t(10.5, FontWeight.w900, _goldB),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(_items[i].$2, style: _t(15, FontWeight.w800)),
+                          const SizedBox(height: 3),
+                          Text(
+                            _items[i].$3,
+                            style: _t(
+                              12,
+                              FontWeight.w500,
+                              _muted,
+                            ).copyWith(height: 1.55),
+                          ),
+                        ],
+                      ),
+                      Positioned(
+                        left: -26,
+                        top: 4,
+                        child: Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _goldB,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ],
