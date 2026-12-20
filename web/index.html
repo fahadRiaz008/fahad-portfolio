@@ -51,7 +51,8 @@
   <style>
     html,body{background:#0A0A08;margin:0}
     @font-face{font-family:Poppins;src:url('assets/assets/fonts/Poppins-ExtraBold.ttf') format('truetype');font-weight:800;font-display:swap}
-    #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;font-family:Poppins,Arial,Helvetica,sans-serif;background:radial-gradient(640px 420px at 50% 38%,rgba(217,119,6,.20),rgba(217,119,6,.07) 42%,rgba(10,10,8,0) 72%),radial-gradient(900px 560px at 85% -10%,rgba(250,204,21,.10),rgba(10,10,8,0) 65%),#0A0A08;transition:opacity .35s ease}
+    #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;font-family:Poppins,Arial,Helvetica,sans-serif;background:radial-gradient(640px 420px at 50% 38%,rgba(217,119,6,.20),rgba(217,119,6,.07) 42%,rgba(10,10,8,0) 72%),radial-gradient(900px 560px at 85% -10%,rgba(250,204,21,.10),rgba(10,10,8,0) 65%),#0A0A08;transition:opacity .35s ease;animation:splashAutoHide .5s ease 12s forwards}
+    @keyframes splashAutoHide{to{opacity:0;visibility:hidden}}
     #splash .picwrap{position:relative;width:132px;height:132px;animation:splashFloat 3.2s ease-in-out infinite}
     @keyframes splashFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
     #splash .picwrap:before{content:"";position:absolute;inset:-13px;border-radius:50%;border:1.5px dashed rgba(250,204,21,.5);animation:splashSpinR 14s linear infinite}
@@ -71,14 +72,8 @@
 </head>
 <body>
   <div id="splash"><div class="picwrap"><div class="ring"></div><img src="profile-splash.webp" alt="Fahad Riaz" width="264" height="264" fetchpriority="high"></div><div class="name">Fahad <span>Riaz</span></div><div class="role">Software Engineer · Mobile App Developer</div><div class="bar"><i></i></div><div class="open">● Open to Work</div></div>
-  <script>
-    (function(){var done=false;function hide(){if(done)return;done=true;var el=document.getElementById('splash');if(el){el.style.opacity='0';setTimeout(function(){el.remove()},520);}}
-    window.addEventListener('flutter-first-frame',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(hide,450);});});});
-    setTimeout(hide,12000);})();
-  </script>
-  <!-- Google Analytics 4 -->
-  <script>var gaLoaded=false;function loadGA(){if(gaLoaded)return;gaLoaded=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-HWKXYH3S31';document.head.appendChild(s);}window.addEventListener('load',function(){setTimeout(loadGA,4000);});['pointerdown','keydown','touchstart'].forEach(function(e){window.addEventListener(e,loadGA,{once:true,passive:true});});</script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-HWKXYH3S31');</script>
+  <!-- Splash hide + deferred GA (external so strict CSP allows it) -->
+  <script src="boot.js"></script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
