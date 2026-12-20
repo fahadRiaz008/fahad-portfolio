@@ -1533,12 +1533,12 @@ const _projects = [
   _Project(
     'MOBILE APP · 04',
     'ChatFlow Messenger',
-    '',
+    'LIVE',
     'Real-time 1-on-1 messaging with presence and delivery receipts.',
     'Chat apps feel broken without live presence and delivery state.',
     'Real-time 1-on-1 messaging with online presence and read receipts.',
     'Smooth Flutter messenger backed by realtime database.',
-    '',
+    'https://chatflow-cbcb1.web.app',
     'https://github.com/fahadRiaz008',
   ),
 ];
