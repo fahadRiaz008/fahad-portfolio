@@ -210,13 +210,18 @@ class _HoverLiftState extends State<_HoverLift> {
 /// view, then stays settled. Own controller + started guard, so rebuilds
 /// (scroll-spy etc.) can never restart the draw.
 class _DrawLine extends StatefulWidget {
-  const _DrawLine();
+  const _DrawLine(this.id);
+  final String id;
   @override
   State<_DrawLine> createState() => _DrawLineState();
 }
 
 class _DrawLineState extends State<_DrawLine>
     with SingleTickerProviderStateMixin {
+  // Page-lifetime registry: even if this State is recreated by a
+  // rebuild/resize/scroll-spy, a line that already drew stays drawn
+  // and never animates a second time.
+  static final Set<String> _drawn = {};
   ScrollPosition? _pos;
   bool _started = false;
   late final AnimationController _ctrl = AnimationController(
@@ -229,13 +234,23 @@ class _DrawLineState extends State<_DrawLine>
   );
 
   @override
+  void initState() {
+    super.initState();
+    if (_drawn.contains(widget.id)) {
+      _started = true;
+      _ctrl.value = 1;
+    }
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_started) return;
     final pos = Scrollable.maybeOf(context)?.position;
     if (pos != _pos) {
       _pos?.removeListener(_check);
       _pos = pos;
-      if (!_started) _pos?.addListener(_check);
+      _pos?.addListener(_check);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
@@ -248,6 +263,7 @@ class _DrawLineState extends State<_DrawLine>
     final vh = MediaQuery.sizeOf(context).height;
     if (top < vh * 0.92) {
       _started = true;
+      _drawn.add(widget.id);
       _pos?.removeListener(_check);
       _ctrl.forward();
     }
@@ -267,6 +283,7 @@ class _DrawLineState extends State<_DrawLine>
       builder: (_, c) => Align(
         alignment: Alignment.topCenter,
         child: Container(
+          key: ValueKey('draw-line-${widget.id}'),
           width: 2,
           height: c.maxHeight * _anim.value,
           decoration: BoxDecoration(
@@ -460,7 +477,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
                 section('stats', _Stats(mobile: mobile), reveal: false),
                 if (_belowReady) ...[
                   section('about', const _About()),
-                  section('education', const _Education()),
+                  section('education', const _Education(), reveal: false),
                   section(
                     'projects',
                     _Projects(
@@ -469,7 +486,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
                     ),
                   ),
                   section('skills', const _Skills()),
-                  section('experience', const _Experience()),
+                  section('experience', const _Experience(), reveal: false),
                   section('resume', const _Resume()),
                   section('contact', const _Contact()),
                 ],
@@ -716,9 +733,10 @@ class _Eyebrow extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.eyebrow, this.title);
+  const _SectionTitle(this.eyebrow, this.title, {this.animateLine = true});
   final String eyebrow;
   final String title;
+  final bool animateLine;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -726,7 +744,17 @@ class _SectionTitle extends StatelessWidget {
       _Eyebrow(eyebrow),
       Text(title, style: _t(32, FontWeight.w800)),
       const SizedBox(height: 10),
-      _VisibilityTrigger(
+      if (!animateLine)
+        Container(
+          width: 72,
+          height: 3,
+          decoration: BoxDecoration(
+            gradient: _goldGrad,
+            borderRadius: BorderRadius.circular(99),
+          ),
+        )
+      else
+        _VisibilityTrigger(
         builder: (visible) => TweenAnimationBuilder<double>(
           tween: Tween(end: visible ? 72 : 0),
           duration: const Duration(milliseconds: 900),
@@ -1456,10 +1484,11 @@ class _Education extends StatelessWidget {
       const _SectionTitle(
         'Educational Journey',
         'From Hafizabad to software engineer.',
+        animateLine: false,
       ),
       Stack(
         children: [
-          const Positioned(left: 5, top: 10, bottom: 10, child: _DrawLine()),
+          const Positioned(left: 5, top: 10, bottom: 10, child: _DrawLine('education')),
           Padding(
             padding: const EdgeInsets.only(left: 28),
             child: Column(
@@ -2391,10 +2420,10 @@ class _Experience extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const _SectionTitle('Experience', 'Professional journey.'),
+      const _SectionTitle('Experience', 'Professional journey.', animateLine: false),
       Stack(
         children: [
-          const Positioned(left: 5, top: 8, bottom: 8, child: _DrawLine()),
+          const Positioned(left: 5, top: 8, bottom: 8, child: _DrawLine('experience')),
           Padding(
             padding: const EdgeInsets.only(left: 26),
             child: Column(

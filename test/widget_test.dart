@@ -458,4 +458,42 @@ void main() {
     }
     addTearDown(tester.view.reset);
   });
+
+  testWidgets('Golden timeline line draws once and stays', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FahadPortfolioApp(key: ValueKey('line')));
+    await tester.pump(const Duration(milliseconds: 300));
+    final line = find.byKey(const ValueKey('draw-line-education'));
+    double h() => tester.getSize(line).height;
+    final pos = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    // Scroll education into view: line draws, height only grows.
+    final dy = tester.getCenter(find.text('From Hafizabad to software engineer.')).dy;
+    pos.jumpTo(pos.pixels + dy - 300);
+    var prev = 0.0;
+    var starts = 0;
+    var wasGrowing = false;
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      final cur = h();
+      expect(cur, greaterThanOrEqualTo(prev - 0.5), reason: 'monotonic');
+      final growing = cur > prev + 0.5;
+      if (growing && !wasGrowing) starts++;
+      wasGrowing = growing;
+      prev = cur;
+    }
+    final full = h();
+    expect(full, greaterThan(300));
+    expect(starts, 1, reason: 'exactly one draw start');
+    // Up, then down again: no second animation, height stays full.
+    pos.jumpTo(0);
+    await tester.pump(const Duration(milliseconds: 400));
+    pos.jumpTo(pos.pixels + dy - 300);
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(h(), closeTo(full, 0.5), reason: 'stays drawn');
+    }
+    while (tester.takeException() != null) {}
+  });
 }
