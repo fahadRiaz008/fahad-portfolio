@@ -1,4 +1,23 @@
 (function () {
+  // Preload the wasm payload in parallel with bootstrap parsing, but only
+  // on browsers that will actually use the skwasm build (others would
+  // waste ~1.8MB). Same fetch mode the Flutter loader uses, so the
+  // preload is reused, not downloaded twice.
+  try {
+    var gc = WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,95,1,120,0]));
+    if (gc) {
+      ['main.dart.wasm', 'canvaskit/skwasm.wasm'].forEach(function (href) {
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'fetch'; l.type = 'application/wasm';
+        l.href = href; l.crossOrigin = 'anonymous';
+        document.head.appendChild(l);
+      });
+      var m = document.createElement('link');
+      m.rel = 'preload'; m.as = 'script'; m.href = 'main.dart.mjs';
+      document.head.appendChild(m);
+    }
+  } catch (e) {}
+
   var done = false;
   function hide() {
     if (done) return;
@@ -15,7 +34,8 @@
   setTimeout(hide, 3000);
 })();
 
-// Google Analytics 4 (deferred: interaction or 4s after load)
+// Google Analytics 4 (deferred well past startup: idle time, min 6s,
+// so it never competes with the wasm download/compile)
 window.dataLayer = window.dataLayer || [];
 function gtag() { dataLayer.push(arguments); }
 gtag('js', new Date());
@@ -30,8 +50,13 @@ gtag('config', 'G-HWKXYH3S31');
     s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HWKXYH3S31';
     document.head.appendChild(s);
   }
-  window.addEventListener('load', function () { setTimeout(loadGA, 4000); });
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (e) {
-    window.addEventListener(e, loadGA, { once: true, passive: true });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(loadGA, { timeout: 4000 });
+      } else {
+        loadGA();
+      }
+    }, 6000);
   });
 })();
