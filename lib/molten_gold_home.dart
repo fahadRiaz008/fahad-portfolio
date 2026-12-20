@@ -1516,7 +1516,7 @@ const _projects = [
     'Stock and orders were hard to track across purchase and sales.',
     'Order pipelines — purchase to received, sales to delivered — stock updates itself.',
     'Live Flutter web system with animated Aurora Glass UI.',
-    'https://fahadriaz008.github.io/inventory-management-system/',
+    'https://fahad-inventory.web.app',
     'https://github.com/fahadRiaz008/inventory-management-system',
   ),
   _Project(

@@ -345,7 +345,7 @@ class PortfolioData {
       },
       icon: Icons.inventory_2_rounded,
       accentColor: AppColors.accent,
-      liveUrl: "https://fahadriaz008.github.io/inventory-management-system/",
+      liveUrl: "https://fahad-inventory.web.app",
       githubUrl: "https://github.com/fahadRiaz008/inventory-management-system",
     ),
     ProjectItem(
