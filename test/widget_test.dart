@@ -496,4 +496,79 @@ void main() {
     }
     while (tester.takeException() != null) {}
   });
+
+  testWidgets('Every horizontal line draws once and stays', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FahadPortfolioApp(key: ValueKey('hlines')));
+    await tester.pump(const Duration(milliseconds: 300));
+    final pos =
+        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    // Education + Experience title underlines (were static-dead) and
+    // About underline (was double): each ends full 72 and never shrinks
+    // or re-animates on scroll up/down again.
+    for (final id in [
+      'title-About',
+      'title-Educational Journey',
+      'title-Experience',
+      'title-Resume',
+    ]) {
+      final line = find.byKey(ValueKey('draw-hline-$id'));
+      expect(line, findsOneWidget, reason: id);
+      final dy = tester.getCenter(line).dy;
+      pos.jumpTo(pos.pixels + dy - 400);
+      var prev = 0.0;
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        final cur = tester.getSize(line).width;
+        expect(cur, greaterThanOrEqualTo(prev - 0.5),
+            reason: '$id monotonic');
+        prev = cur;
+      }
+      expect(tester.getSize(line).width, closeTo(72, 0.5),
+          reason: '$id fully drawn, not static-dead');
+      pos.jumpTo(0);
+      await tester.pump(const Duration(milliseconds: 300));
+      final dy2 = tester.getCenter(line).dy;
+      pos.jumpTo(pos.pixels + dy2 - 400);
+      for (var i = 0; i < 15; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(tester.getSize(line).width, closeTo(72, 0.5),
+            reason: '$id stays, no second animation');
+      }
+      pos.jumpTo(0);
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    while (tester.takeException() != null) {}
+  });
+
+  testWidgets('Project card corners fully visible on web', (tester) async {
+    for (final size in [const Size(1280, 900), const Size(1920, 1080)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        FahadPortfolioApp(key: ValueKey('cards${size.width}')),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.scrollUntilVisible(
+        find.text('Real world projects.'),
+        500,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump(const Duration(milliseconds: 1400));
+      // Center + visible side cards: painted rects inside screen width,
+      // so no corner is cut by viewport/section edge.
+      for (final name in ['Phintech — School LMS', 'Inventory Management']) {
+        final rect = tester.getRect(
+          find.byKey(ValueKey('project-card-$name')),
+        );
+        expect(rect.left, greaterThanOrEqualTo(0), reason: '$name left $size');
+        expect(rect.right, lessThanOrEqualTo(size.width),
+            reason: '$name right $size');
+      }
+      while (tester.takeException() != null) {}
+    }
+    addTearDown(tester.view.reset);
+  });
 }

@@ -300,6 +300,96 @@ class _DrawLineState extends State<_DrawLine>
   );
 }
 
+
+/// Horizontal gold line (section title underline / project card accent)
+/// that draws itself exactly ONCE when scrolled into view and stays.
+/// Page-lifetime registry: rebuilds, scroll-spy, resize or coverflow
+/// swipes can never restart it, and it is never left static-dead.
+/// Trigger is synced with the section glide (starts as the section top
+/// enters, same duration/curve) so line + glide read as ONE motion,
+/// not a glide followed by a second line animation.
+class _DrawHLine extends StatefulWidget {
+  const _DrawHLine(this.id, {this.width = 72});
+  final String id;
+  final double width;
+  @override
+  State<_DrawHLine> createState() => _DrawHLineState();
+}
+
+class _DrawHLineState extends State<_DrawHLine>
+    with SingleTickerProviderStateMixin {
+  static final Set<String> _drawn = {};
+  ScrollPosition? _pos;
+  bool _started = false;
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+  late final Animation<double> _anim = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (_drawn.contains(widget.id)) {
+      _started = true;
+      _ctrl.value = 1;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (pos != _pos) {
+      _pos?.removeListener(_check);
+      _pos = pos;
+      _pos?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_started || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final vh = MediaQuery.sizeOf(context).height;
+    // Same moment the section glide starts (section top at 0.94vh,
+    // this line sits ~70px below it), so both move together once.
+    if (top < vh * 1.02) {
+      _started = true;
+      _drawn.add(widget.id);
+      _pos?.removeListener(_check);
+      _ctrl.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pos?.removeListener(_check);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _anim,
+    builder: (_, __) => Container(
+      key: ValueKey('draw-hline-${widget.id}'),
+      width: widget.width * _anim.value,
+      height: 3,
+      decoration: BoxDecoration(
+        gradient: _goldGrad,
+        borderRadius: BorderRadius.circular(99),
+      ),
+    ),
+  );
+}
+
 /// Counts up to [value] when scrolled into view.
 class _CountUp extends StatelessWidget {
   const _CountUp(this.value);
@@ -733,10 +823,9 @@ class _Eyebrow extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.eyebrow, this.title, {this.animateLine = true});
+  const _SectionTitle(this.eyebrow, this.title);
   final String eyebrow;
   final String title;
-  final bool animateLine;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,31 +833,7 @@ class _SectionTitle extends StatelessWidget {
       _Eyebrow(eyebrow),
       Text(title, style: _t(32, FontWeight.w800)),
       const SizedBox(height: 10),
-      if (!animateLine)
-        Container(
-          width: 72,
-          height: 3,
-          decoration: BoxDecoration(
-            gradient: _goldGrad,
-            borderRadius: BorderRadius.circular(99),
-          ),
-        )
-      else
-        _VisibilityTrigger(
-        builder: (visible) => TweenAnimationBuilder<double>(
-          tween: Tween(end: visible ? 72 : 0),
-          duration: const Duration(milliseconds: 900),
-          curve: Curves.easeOutCubic,
-          builder: (_, w, __) => Container(
-            width: w,
-            height: 3,
-            decoration: BoxDecoration(
-              gradient: _goldGrad,
-              borderRadius: BorderRadius.circular(99),
-            ),
-          ),
-        ),
-      ),
+      _DrawHLine('title-$eyebrow'),
       const SizedBox(height: 18),
     ],
   );
@@ -1484,7 +1549,6 @@ class _Education extends StatelessWidget {
       const _SectionTitle(
         'Educational Journey',
         'From Hafizabad to software engineer.',
-        animateLine: false,
       ),
       Stack(
         children: [
@@ -1691,7 +1755,7 @@ class _ProjectsState extends State<_Projects> {
     final i = _slugs.indexOf(widget.initialSlug ?? '');
     _index = i < 0 ? 0 : i;
     _pc = PageController(
-      viewportFraction: widget.mobile ? 0.74 : 0.42,
+      viewportFraction: widget.mobile ? 0.74 : 0.38,
       initialPage: _index,
     );
   }
@@ -1717,8 +1781,11 @@ class _ProjectsState extends State<_Projects> {
     children: [
       const _SectionTitle('Projects · 3D Coverflow', 'Real world projects.'),
       SizedBox(
-        height: widget.mobile ? 512 : 486,
+        height: widget.mobile ? 536 : 518,
         child: PageView.builder(
+          // Corners/shadows of tilted side cards must never be cut by
+          // the viewport bounds.
+          clipBehavior: Clip.none,
           controller: _pc,
           itemCount: _projects.length,
           onPageChanged: (i) => setState(() => _index = i),
@@ -1738,7 +1805,7 @@ class _ProjectsState extends State<_Projects> {
                 final a = offset.abs();
                 final m = Matrix4.identity()
                   ..setEntry(3, 2, 0.0012)
-                  ..rotateY(offset * 0.72)
+                  ..rotateY(offset * 0.62)
                   ..scaleByDouble(1 - a * 0.1, 1 - a * 0.1, 1, 1);
                 return Opacity(
                   opacity: (1 - a * 0.32).clamp(0.25, 1.0),
@@ -1750,7 +1817,7 @@ class _ProjectsState extends State<_Projects> {
                 );
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 22),
                 child: _ProjectCard(
                   project: _projects[i],
                   active: i == _index,
@@ -1843,6 +1910,7 @@ class _ProjectCard extends StatelessWidget {
     return GestureDetector(
       onTap: active ? null : onTap,
       child: Container(
+        key: ValueKey('project-card-${project.name}'),
         padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
@@ -1910,14 +1978,7 @@ class _ProjectCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(project.name, style: _t(18, FontWeight.w900)),
               const SizedBox(height: 6),
-              Container(
-                width: 44,
-                height: 3,
-                decoration: BoxDecoration(
-                  gradient: _goldGrad,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
+              _DrawHLine('project-${project.name}', width: 44),
               const SizedBox(height: 10),
               Text(
                 project.desc,
@@ -2420,7 +2481,7 @@ class _Experience extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const _SectionTitle('Experience', 'Professional journey.', animateLine: false),
+      const _SectionTitle('Experience', 'Professional journey.',),
       Stack(
         children: [
           const Positioned(left: 5, top: 8, bottom: 8, child: _DrawLine('experience')),
