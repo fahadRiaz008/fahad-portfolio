@@ -6,15 +6,13 @@
     var el = document.getElementById('splash');
     if (el) {
       el.style.opacity = '0';
-      setTimeout(function () { el.remove(); }, 520);
+      setTimeout(function () { el.remove(); }, 300);
     }
   }
   window.addEventListener('flutter-first-frame', function () {
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { setTimeout(hide, 450); });
-    });
+    requestAnimationFrame(hide);
   });
-  setTimeout(hide, 12000);
+  setTimeout(hide, 3000);
 })();
 
 // Google Analytics 4 (deferred: interaction or 4s after load)
