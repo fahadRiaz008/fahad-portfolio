@@ -410,7 +410,7 @@ void main() {
       Icons.description_outlined,
     ];
     for (final icon in webIcons) {
-      // Web nav scrolls with the page; return to top to tap it.
+      // Sticky web nav stays visible; return to top for a clean tap.
       tester
           .state<ScrollableState>(find.byType(Scrollable).first)
           .position
@@ -430,6 +430,24 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 1500));
     tester.takeException();
+    addTearDown(tester.view.reset);
+  });
+
+  testWidgets('Sticky nav and stats present in first frame', (tester) async {
+    for (final size in [const Size(1280, 900), const Size(390, 844)]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(FahadPortfolioApp(key: ValueKey('s${size.width}')));
+      await tester.pump();
+      // Stats built frame one (no splash pop-in), CGPA count starts.
+      expect(find.textContaining('CGPA'), findsWidgets);
+      final pos = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      pos.jumpTo(900);
+      await tester.pump(const Duration(milliseconds: 300));
+      // Top nav still on screen after scrolling.
+      expect(tester.getRect(find.text('Fahad ').first).top, lessThan(80));
+      while (tester.takeException() != null) {}
+    }
     addTearDown(tester.view.reset);
   });
 }

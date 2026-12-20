@@ -28,10 +28,13 @@
       setTimeout(function () { el.remove(); }, 300);
     }
   }
+  // Hide only after the complete hero (photo + stats, built in frame
+  // one) has actually painted: first-frame event + two animation frames.
   window.addEventListener('flutter-first-frame', function () {
-    requestAnimationFrame(hide);
+    requestAnimationFrame(function () { requestAnimationFrame(hide); });
   });
-  setTimeout(hide, 3000);
+  // Safety net only; never reveal a black void before the app paints.
+  setTimeout(hide, 8000);
 })();
 
 // Google Analytics 4 (deferred well past startup: idle time, min 6s,

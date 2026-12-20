@@ -299,7 +299,10 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
       _precached = true;
       // Decode the hero/contact photo immediately so the ring is never
       // empty when the splash fades (asset also preloaded in index.html).
-      precacheImage(const AssetImage('assets/images/profile.webp'), context);
+      precacheImage(
+        const ResizeImage(AssetImage('assets/images/profile.webp'), width: 400),
+        context,
+      );
     }
   }
 
@@ -334,7 +337,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
         ctx,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
-        alignment: 0.02,
+        alignment: 0.10,
       ).whenComplete(() {
         // No spy run here: the tapped section stays lit even if the
         // next section is also on screen (e.g. Resume above Contact).
@@ -397,11 +400,14 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
             controller: _scroll,
             child: Column(
               children: [
-                _Nav(mobile: mobile, pad: pad, go: _go, active: _active),
+                const SizedBox(height: 92),
                 section('home', _Hero(mobile: mobile, go: _go), reveal: false),
                 const _Marquee(),
+                // Stats are part of the first painted hero screen: build
+                // them in frame one (no pop-in after splash), defer only
+                // the sections below them.
+                section('stats', _Stats(mobile: mobile), reveal: false),
                 if (_belowReady) ...[
-                  section('stats', _Stats(mobile: mobile)),
                   section('about', const _About()),
                   section('education', const _Education()),
                   section(
@@ -426,6 +432,12 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
                 ),
               ],
             ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _Nav(mobile: mobile, pad: pad, go: _go, active: _active),
           ),
           if (mobile)
             Positioned(
@@ -688,7 +700,7 @@ class _Nav extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.07),
+              color: const Color(0xE614100A),
               border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
               borderRadius: BorderRadius.circular(99),
             ),
@@ -930,16 +942,12 @@ class _ProfileState extends State<_Profile>
     vsync: this,
     duration: const Duration(seconds: 14),
   );
-  bool _shown = false;
   @override
   void initState() {
     super.initState();
-    // Let splash fade-out finish before ring motion starts.
-    Future<void>.delayed(const Duration(milliseconds: 100), () {
-      if (!mounted) return;
-      setState(() => _shown = true);
-      _c.repeat();
-    });
+    // Photo/ring painted in first frame; splash hides after it, so no
+    // delayed fade-in pop after the splash.
+    _c.repeat();
   }
 
   @override
@@ -985,8 +993,8 @@ class _ProfileState extends State<_Profile>
       mainAxisSize: MainAxisSize.min,
       children: [
         AnimatedOpacity(
-          opacity: _shown ? 1 : 0,
-          duration: const Duration(milliseconds: 300),
+          opacity: 1,
+          duration: Duration.zero,
           child: SizedBox(
             width: size + 96,
             height: size + 44,
@@ -1203,6 +1211,12 @@ class _Stats extends StatefulWidget {
 
 class _StatsState extends State<_Stats> {
   int _page = 0;
+  final _pageCtrl = PageController(viewportFraction: 0.72);
+  @override
+  void dispose() {
+    _pageCtrl.dispose();
+    super.dispose();
+  }
   static const _items = [
     ('Live', 'Systems deployed on web & Android'),
     ('3.38', 'BS Software Engineering CGPA'),
@@ -1236,10 +1250,7 @@ class _StatsState extends State<_Stats> {
           for (var i = 0; i < _items.length; i++) ...[
             if (i > 0) const SizedBox(width: 12),
             Expanded(
-              child: _Reveal(
-                delayMs: i * 120,
-                child: SizedBox(height: 104, child: _card(_items[i])),
-              ),
+              child: SizedBox(height: 104, child: _card(_items[i])),
             ),
           ],
         ],
@@ -1250,7 +1261,7 @@ class _StatsState extends State<_Stats> {
         SizedBox(
           height: 104,
           child: PageView.builder(
-            controller: PageController(viewportFraction: 0.72),
+            controller: _pageCtrl,
             itemCount: _items.length,
             onPageChanged: (i) => setState(() => _page = i),
             itemBuilder: (_, i) => Padding(
