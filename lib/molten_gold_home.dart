@@ -73,7 +73,10 @@ class _VisibilityTriggerState extends State<_VisibilityTrigger> {
     if (box == null || !box.hasSize) return;
     final top = box.localToGlobal(Offset.zero).dy;
     final vh = MediaQuery.sizeOf(context).height;
-    if (top < vh * 0.92) setState(() => _visible = true);
+    if (top < vh * 0.92) {
+      _pos?.removeListener(_check);
+      setState(() => _visible = true);
+    }
   }
 
   @override
@@ -202,29 +205,76 @@ class _HoverLiftState extends State<_HoverLift> {
   );
 }
 
-/// Vertical timeline line that draws itself when scrolled into view.
-class _DrawLine extends StatelessWidget {
+/// Vertical timeline line that draws itself ONCE when scrolled into
+/// view, then stays settled. Own controller + started guard, so rebuilds
+/// (scroll-spy etc.) can never restart the draw.
+class _DrawLine extends StatefulWidget {
   const _DrawLine();
   @override
-  Widget build(BuildContext context) => _VisibilityTrigger(
-    builder: (visible) => TweenAnimationBuilder<double>(
-      tween: Tween(end: visible ? 1 : 0),
-      duration: const Duration(milliseconds: 1600),
-      curve: Curves.easeInOutCubic,
-      builder: (_, v, __) => LayoutBuilder(
-        builder: (_, c) => Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            width: 2,
-            height: c.maxHeight * v,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [_goldB, _goldA, _goldA.withValues(alpha: 0.35)],
-              ),
-              borderRadius: BorderRadius.circular(99),
+  State<_DrawLine> createState() => _DrawLineState();
+}
+
+class _DrawLineState extends State<_DrawLine>
+    with SingleTickerProviderStateMixin {
+  ScrollPosition? _pos;
+  bool _started = false;
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
+  late final Animation<double> _anim = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeInOutCubic,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (pos != _pos) {
+      _pos?.removeListener(_check);
+      _pos = pos;
+      if (!_started) _pos?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (_started || !mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final vh = MediaQuery.sizeOf(context).height;
+    if (top < vh * 0.92) {
+      _started = true;
+      _pos?.removeListener(_check);
+      _ctrl.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pos?.removeListener(_check);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _anim,
+    builder: (_, __) => LayoutBuilder(
+      builder: (_, c) => Align(
+        alignment: Alignment.topCenter,
+        child: Container(
+          width: 2,
+          height: c.maxHeight * _anim.value,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [_goldB, _goldA, _goldA.withValues(alpha: 0.35)],
             ),
+            borderRadius: BorderRadius.circular(99),
           ),
         ),
       ),
@@ -1374,10 +1424,7 @@ class _Education extends StatelessWidget {
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(height: 14),
-                  _Reveal(
-                    delayMs: i * 130,
-                    child: _HoverLift(child: _eduCard(_items[i])),
-                  ),
+                  _HoverLift(child: _eduCard(_items[i])),
                 ],
               ],
             ),
@@ -1527,7 +1574,7 @@ const _projects = [
     'Stock and orders were hard to track across purchase and sales.',
     'Order pipelines — purchase to received, sales to delivered — stock updates itself.',
     'Live Flutter web system with animated Aurora Glass UI.',
-    'https://fahadriaz008.github.io/inventory-management-system/',
+    'https://fahad-inventory.web.app',
     'https://github.com/fahadRiaz008/inventory-management-system',
   ),
   _Project(
@@ -2313,9 +2360,7 @@ class _Experience extends StatelessWidget {
               children: [
                 for (var i = 0; i < _items.length; i++) ...[
                   if (i > 0) const SizedBox(height: 20),
-                  _Reveal(
-                    delayMs: i * 130,
-                    child: Stack(
+                  Stack(
                       clipBehavior: Clip.none,
                       children: [
                         Column(
@@ -2352,7 +2397,6 @@ class _Experience extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
                 ],
               ],
             ),
