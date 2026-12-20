@@ -441,6 +441,14 @@ void main() {
       await tester.pump();
       // Stats built frame one (no splash pop-in), CGPA count starts.
       expect(find.textContaining('CGPA'), findsWidgets);
+      // Floating nav must not cover the hero heading/pill at rest.
+      final navBottom = tester
+          .getRect(
+            find.textContaining(size.width < 760 ? 'Hire' : 'touch').first,
+          )
+          .bottom;
+      final heroTop = tester.getRect(find.text('Open to Work').first).top;
+      expect(heroTop, greaterThan(navBottom + 24));
       final pos = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
       pos.jumpTo(900);
       await tester.pump(const Duration(milliseconds: 300));

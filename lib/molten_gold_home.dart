@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -387,7 +388,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
         ctx,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
-        alignment: 0.10,
+        alignment: 0.13,
       ).whenComplete(() {
         // No spy run here: the tapped section stays lit even if the
         // next section is also on screen (e.g. Resume above Contact).
@@ -450,7 +451,7 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
             controller: _scroll,
             child: Column(
               children: [
-                const SizedBox(height: 92),
+                const SizedBox(height: 118),
                 section('home', _Hero(mobile: mobile, go: _go), reveal: false),
                 const _Marquee(),
                 // Stats are part of the first painted hero screen: build
@@ -481,6 +482,30 @@ class _MoltenGoldHomeState extends State<MoltenGoldHome> {
                   ),
                 ),
               ],
+            ),
+          ),
+          // Scrolling content fades out under the floating nav instead
+          // of a hard cut/overlap (Fahad's idea).
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 132,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      _bg.withValues(alpha: 0.96),
+                      _bg.withValues(alpha: 0.72),
+                      _bg.withValues(alpha: 0),
+                    ],
+                    stops: const [0, 0.62, 1],
+                  ),
+                ),
+              ),
             ),
           ),
           Positioned(
@@ -743,17 +768,32 @@ class _Nav extends StatelessWidget {
       ('Resume', 'resume', Icons.description_outlined),
     ];
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad, 14, pad, 4),
+      padding: EdgeInsets.fromLTRB(pad, 18, pad, 4),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
-            decoration: BoxDecoration(
-              color: const Color(0xE614100A),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-              borderRadius: BorderRadius.circular(99),
-            ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(
+                sigmaX: mobile ? 10 : 16,
+                sigmaY: mobile ? 10 : 16,
+              ),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(18, 10, 10, 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xB814100A),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.16)),
+                  borderRadius: BorderRadius.circular(99),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x66000000),
+                      blurRadius: 28,
+                      offset: Offset(0, 10),
+                    ),
+                  ],
+                ),
             child: Row(
               children: [
                 InkWell(
@@ -799,7 +839,9 @@ class _Nav extends StatelessWidget {
                   onTap: () => go('contact'),
                   small: true,
                 ),
-              ],
+                ],
+              ),
+              ),
             ),
           ),
         ),
