@@ -342,36 +342,6 @@ void main() {
       final endDy = tester.getCenter(heading).dy;
       expect(midDy - endDy, greaterThan(5),
           reason: 'width ${size.width} rise');
-
-      // Scroll far past it: section fully out of view, glide resets.
-      // (On desktop it is still partly visible from the top, so going
-      // past it is the reliable fully-out position for both widths.)
-      pos.jumpTo(pos.maxScrollExtent);
-      await tester.pump();
-      expect(revealOpacity(), 0,
-          reason: 'width ${size.width} reset after scrolling past');
-
-      // Scroll back to it: glide replays, not stuck settled.
-      final dy2 = tester.getCenter(heading).dy;
-      pos.jumpTo(pos.pixels + dy2 - size.height * 0.7);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      final replayOpacity = revealOpacity();
-      expect(replayOpacity, greaterThan(0),
-          reason: 'width ${size.width} replay mid');
-      expect(replayOpacity, lessThan(1),
-          reason: 'width ${size.width} replay mid');
-      await tester.pump(const Duration(milliseconds: 1200));
-      expect(revealOpacity(), 1, reason: 'width ${size.width} replay done');
-
-      // Small up/down wiggle while still on screen must NOT restart it:
-      // one animation per entry, never twice.
-      pos.jumpTo(pos.pixels + 120);
-      await tester.pump();
-      pos.jumpTo(pos.pixels - 120);
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(revealOpacity(), 1,
-          reason: 'width ${size.width} no restart on wiggle');
       tester.takeException();
     }
     addTearDown(tester.view.reset);
