@@ -87,10 +87,13 @@ class _VisibilityTriggerState extends State<_VisibilityTrigger> {
 }
 
 /// Soft scroll glide (Manahil-style): when a section scrolls into view it
-/// glides in from below — fade + rise + slight scale over ~950ms with a
-/// soft ease-out, staggered by [delayMs]. Time-based (not scroll-scrubbed)
-/// so the motion plays while the content is actually on screen; the old
-/// scrubbed version finished below the fold and looked removed. Hero exempt.
+/// glides in from below — fade + rise + slight scale with a soft ease-out,
+/// staggered by [delayMs]. Time-based (not scroll-scrubbed) so the motion
+/// plays while the content is actually on screen; the old scrubbed version
+/// finished below the fold and looked removed. Replays every time the
+/// section re-enters the viewport: it resets once fully out of view
+/// (above or below), so scrolling up and back down animates again.
+/// Hero exempt.
 class _Reveal extends StatefulWidget {
   const _Reveal({required this.child, this.delayMs = 0});
   final Widget child;
@@ -102,7 +105,7 @@ class _Reveal extends StatefulWidget {
 class _RevealState extends State<_Reveal>
     with SingleTickerProviderStateMixin {
   ScrollPosition? _pos;
-  bool _started = false;
+  bool _inView = false;
   Timer? _delay;
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
@@ -126,22 +129,34 @@ class _RevealState extends State<_Reveal>
   }
 
   void _check() {
-    if (_started || !mounted) return;
+    if (!mounted) return;
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
     final vh = MediaQuery.sizeOf(context).height;
-    // Start once the section top is inside the lower part of the screen,
-    // so the whole glide is visible as you scroll down to it.
-    if (top < vh * 0.94) {
-      _started = true;
-      _pos?.removeListener(_check);
+    if (_inView) {
+      // Reset only once fully out of view (with a small margin), so the
+      // glide replays on the next entry from either direction — but never
+      // restarts while any part is still on screen.
+      if (bottom < -24 || top > vh + 24) {
+        _inView = false;
+        _delay?.cancel();
+        _ctrl.reset();
+      }
+      return;
+    }
+    // Start once the section top is inside the lower part of the screen
+    // (or its bottom enters from above when scrolling up), so the whole
+    // glide is visible as you scroll to it.
+    if (top < vh * 0.94 && bottom > vh * 0.06) {
+      _inView = true;
       if (widget.delayMs > 0) {
         _delay = Timer(Duration(milliseconds: widget.delayMs), () {
-          if (mounted) _ctrl.forward();
+          if (mounted && _inView) _ctrl.forward(from: 0);
         });
       } else {
-        _ctrl.forward();
+        _ctrl.forward(from: 0);
       }
     }
   }
@@ -232,18 +247,77 @@ class _DrawLine extends StatelessWidget {
   );
 }
 
-/// Counts up to [value] when scrolled into view.
-class _CountUp extends StatelessWidget {
+/// Counts up 0 → [value] once when scrolled into view. Own controller with
+/// an entry guard, so rebuilds/scroll ticks can never restart it mid-entry
+/// (the old TweenAnimationBuilder version could count repeatedly). Resets
+/// only once fully out of view, so re-entry counts once again — same
+/// replay rule as [_Reveal].
+class _CountUp extends StatefulWidget {
   const _CountUp(this.value);
   final double value;
   @override
-  Widget build(BuildContext context) => _VisibilityTrigger(
-    builder: (visible) => TweenAnimationBuilder<double>(
-      tween: Tween(end: visible ? value : 0),
-      duration: const Duration(milliseconds: 1500),
-      curve: Curves.easeOutCubic,
-      builder: (_, v, __) =>
-          _goldText(v.toStringAsFixed(2), 20, FontWeight.w900),
+  State<_CountUp> createState() => _CountUpState();
+}
+
+class _CountUpState extends State<_CountUp>
+    with SingleTickerProviderStateMixin {
+  ScrollPosition? _pos;
+  bool _inView = false;
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+  late final Animation<double> _anim = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final pos = Scrollable.maybeOf(context)?.position;
+    if (pos != _pos) {
+      _pos?.removeListener(_check);
+      _pos = pos;
+      _pos?.addListener(_check);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (!mounted) return;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
+    final vh = MediaQuery.sizeOf(context).height;
+    if (_inView) {
+      if (bottom < -24 || top > vh + 24) {
+        _inView = false;
+        _ctrl.reset();
+      }
+      return;
+    }
+    if (top < vh * 0.94 && bottom > vh * 0.06) {
+      _inView = true;
+      _ctrl.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pos?.removeListener(_check);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _anim,
+    builder: (_, __) => _goldText(
+      (widget.value * _anim.value).toStringAsFixed(2),
+      20,
+      FontWeight.w900,
     ),
   );
 }
