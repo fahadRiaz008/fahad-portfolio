@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
 import 'core/utils/analytics.dart';
 import 'core/utils/url_helper.dart';
+import 'project_icons.dart';
 
 const _bg = Color(0xFF0A0A08);
 const _goldA = Color(0xFFD97706);
@@ -1675,6 +1677,7 @@ class _Project {
     this.result,
     this.liveUrl,
     this.githubUrl,
+    this.iconBytes,
   );
   final String tag;
   final String name;
@@ -1687,9 +1690,10 @@ class _Project {
   final String result;
   final String liveUrl;
   final String githubUrl;
+  final List<int> iconBytes;
 }
 
-const _projects = [
+final _projects = [
   _Project(
     'FULL-STACK · 01',
     'Phintech — School LMS',
@@ -1700,6 +1704,7 @@ const _projects = [
     'Live on web & Android, real school data in Supabase with RLS.',
     'https://phintech-school-lms.web.app',
     'https://github.com/fahadRiaz008/phintech',
+    phintechIconBytes,
   ),
   _Project(
     'FLUTTER WEB · 02',
@@ -1711,6 +1716,7 @@ const _projects = [
     'Live Flutter web system with animated Aurora Glass UI.',
     'https://fahad-inventory.web.app',
     'https://github.com/fahadRiaz008/inventory-management-system',
+    inventoryIconBytes,
   ),
   _Project(
     'FINAL YEAR PROJECT · 03',
@@ -1722,6 +1728,7 @@ const _projects = [
     'Digitised the university hostel mess — Final Year Project graded A+.',
     'https://mess-managemnt-7b196.web.app',
     'https://github.com/alizainanwar/mess_management_system',
+    messmasterIconBytes,
   ),
   _Project(
     'MOBILE APP · 04',
@@ -1732,7 +1739,20 @@ const _projects = [
     'Real-time 1-on-1 messaging with online presence and read receipts.',
     'Smooth Flutter messenger backed by realtime database.',
     'https://chatflow-cbcb1.web.app',
-    'https://github.com/fahadRiaz008',
+    'https://github.com/fahadRiaz008/chatflow',
+    chatflowIconBytes,
+  ),
+  _Project(
+    'AI AUTOMATION · 05',
+    'AI Chatbot for Business',
+    'LIVE',
+    'Customisable AI chatbot studio — each business sets its own bot, answers and leads.',
+    'Businesses lose customers when replies are slow outside working hours.',
+    'Chatbot studio where owners write their bot name, greeting, colour and answers — live chat preview, analytics and teach-the-bot.',
+    'Live product businesses can customise and embed; built for international AI-automation demand.',
+    'https://fahad-ai-chatbot.web.app',
+    'https://github.com/fahadRiaz008/ai-chatbot',
+    chatbotIconBytes,
   ),
 ];
 
@@ -1747,7 +1767,7 @@ class _Projects extends StatefulWidget {
 class _ProjectsState extends State<_Projects> {
   late final PageController _pc;
   int _index = 0;
-  static const _slugs = ['phintech', 'inventory', 'messmaster', 'chatflow'];
+  static const _slugs = ['phintech','inventory','messmaster','chatflow','ai-chatbot'];
 
   @override
   void initState() {
@@ -1781,7 +1801,7 @@ class _ProjectsState extends State<_Projects> {
     children: [
       const _SectionTitle('Projects · 3D Coverflow', 'Real world projects.'),
       SizedBox(
-        height: widget.mobile ? 536 : 518,
+        height: widget.mobile ? 600 : 582,
         child: PageView.builder(
           // Corners/shadows of tilted side cards must never be cut by
           // the viewport bounds.
@@ -1975,6 +1995,23 @@ class _ProjectCard extends StatelessWidget {
                     ),
                 ],
               ),
+              const SizedBox(height: 12),
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: _goldB.withValues(alpha: 0.5)),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.memory(
+                    Uint8List.fromList(project.iconBytes),
+                    fit: BoxFit.cover,
+                    cacheWidth: 92,
+                  ),
+                ),
+              ),
               const SizedBox(height: 10),
               Text(project.name, style: _t(18, FontWeight.w900)),
               const SizedBox(height: 6),
@@ -2078,15 +2115,18 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
   // label, font size, x fraction, y fraction — scattered like the mockup,
   // deliberately not a uniform grid.
   static const _skills = [
-    ('Flutter', 20.0, 0.04, 0.06),
-    ('Supabase', 18.0, 0.42, 0.0),
-    ('Firebase', 17.0, 0.74, 0.10),
-    ('Dart', 15.0, 0.16, 0.38),
-    ('GetX', 13.0, 0.55, 0.34),
-    ('PostgreSQL', 14.0, 0.78, 0.46),
-    ('REST APIs', 13.0, 0.06, 0.72),
-    ('GitHub', 15.0, 0.40, 0.66),
-    ('DSA · OOP', 13.0, 0.70, 0.80),
+    ('Flutter', 20.0, 0.02, 0.04),
+    ('AI Automation', 17.0, 0.28, 0.02),
+    ('Supabase', 18.0, 0.56, 0.06),
+    ('Firebase', 17.0, 0.82, 0.02),
+    ('Dart', 15.0, 0.05, 0.38),
+    ('AI Chatbots', 16.0, 0.27, 0.36),
+    ('GetX', 13.0, 0.55, 0.40),
+    ('PostgreSQL', 14.0, 0.77, 0.36),
+    ('REST APIs', 13.0, 0.03, 0.74),
+    ('LLM Integration', 14.0, 0.25, 0.72),
+    ('GitHub', 15.0, 0.57, 0.76),
+    ('DSA · OOP', 13.0, 0.79, 0.72),
   ];
 
   // Liquid physics state: every chip has a position and velocity.
@@ -2110,15 +2150,18 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
   // Phone layout: hand-placed for ~360px width so chips breathe instead
   // of clamping/overlapping the wide web scatter.
   static const _mobileHomes = [
-    (0.02, 0.02), // Flutter
-    (0.52, 0.10), // Supabase
-    (0.08, 0.24), // Firebase
-    (0.62, 0.34), // Dart
-    (0.30, 0.46), // GetX
-    (0.58, 0.58), // PostgreSQL
-    (0.02, 0.66), // REST APIs
-    (0.46, 0.80), // GitHub
-    (0.06, 0.86), // DSA · OOP
+    (0.02, 0.01), // Flutter
+    (0.02, 0.18), // AI Automation
+    (0.02, 0.35), // Supabase
+    (0.54, 0.35), // Firebase
+    (0.56, 0.01), // Dart
+    (0.50, 0.52), // AI Chatbots
+    (0.58, 0.18), // GetX
+    (0.52, 0.69), // PostgreSQL
+    (0.02, 0.69), // REST APIs
+    (0.46, 0.86), // LLM Integration
+    (0.02, 0.86), // GitHub
+    (0.02, 0.52), // DSA · OOP
   ];
 
   double _font(int i, bool mobile) =>
@@ -2312,12 +2355,12 @@ class _SkillsState extends State<_Skills> with SingleTickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('Skills · Floating', 'From schema to screen.'),
+        const _SectionTitle('Skills · Floating', 'From schema to screen — now with AI.'),
         LayoutBuilder(
           builder: (_, c) {
             final w = c.maxWidth;
             _mobile = mobile;
-            final h = mobile ? 440.0 : 350.0;
+            final h = mobile ? 520.0 : 380.0;
             final area = Size(w, h);
             // Horizontal drags belong to the liquid skills; vertical
             // drags still scroll the page.

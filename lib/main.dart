@@ -58,7 +58,7 @@ class FahadPortfolioApp extends StatelessWidget {
       initialRoute: initialRoute ?? Uri.base.path,
       onGenerateRoute: (settings) {
         final slug = RegExp(
-          r'^/projects/(phintech|inventory|messmaster|chatflow)/?$',
+          r'^/projects/(phintech|inventory|messmaster|chatflow|ai-chatbot)/?$',
         ).firstMatch(settings.name ?? '')?.group(1);
         return MaterialPageRoute(
           settings: settings,

@@ -24,7 +24,7 @@ void main() {
     );
     expect(find.text('Real world projects.'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('From schema to screen.'),
+      find.text('From schema to screen — now with AI.'),
       500,
       scrollable: find.byType(Scrollable).first,
     );
@@ -45,7 +45,7 @@ void main() {
     await tester.pumpWidget(const FahadPortfolioApp());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.scrollUntilVisible(
-      find.text('From schema to screen.'),
+      find.text('From schema to screen — now with AI.'),
       500,
       scrollable: find.byType(Scrollable).first,
     );
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(const FahadPortfolioApp());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.scrollUntilVisible(
-      find.text('From schema to screen.'),
+      find.text('From schema to screen — now with AI.'),
       500,
       scrollable: find.byType(Scrollable).first,
     );
@@ -106,7 +106,7 @@ void main() {
 
     // Move mouse to right side of skills area.
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    final area = tester.getRect(find.text('From schema to screen.'));
+    final area = tester.getRect(find.text('From schema to screen — now with AI.'));
     await gesture.addPointer(
       location: Offset(area.left + 80, area.bottom + 160),
     );
@@ -195,7 +195,7 @@ void main() {
     await tester.pumpWidget(const FahadPortfolioApp());
     await tester.pump(const Duration(milliseconds: 300));
     await tester.scrollUntilVisible(
-      find.text('From schema to screen.'),
+      find.text('From schema to screen — now with AI.'),
       500,
       scrollable: find.byType(Scrollable).first,
     );
@@ -215,7 +215,7 @@ void main() {
       for (final l in labels) l: tester.getRect(find.text(l).last),
     };
     final before = rects();
-    final title = tester.getRect(find.text('From schema to screen.'));
+    final title = tester.getRect(find.text('From schema to screen — now with AI.'));
     final gesture = await tester.startGesture(
       Offset(70, title.bottom + 120),
       kind: PointerDeviceKind.touch,
