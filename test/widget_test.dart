@@ -559,7 +559,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1400));
       // Center + visible side cards: painted rects inside screen width,
       // so no corner is cut by viewport/section edge.
-      for (final name in ['Phintech — School LMS', 'Inventory Management']) {
+      for (final name in ['AI Chatbot for Business', 'Phintech — School LMS']) {
         final rect = tester.getRect(
           find.byKey(ValueKey('project-card-$name')),
         );

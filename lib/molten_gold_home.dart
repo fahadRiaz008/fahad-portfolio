@@ -1695,7 +1695,19 @@ class _Project {
 
 final _projects = [
   _Project(
-    'FULL-STACK · 01',
+    'AI AUTOMATION · 01',
+    'AI Chatbot for Business',
+    'LIVE',
+    'Customisable AI chatbot studio for businesses.',
+    'Businesses lose customers when replies are slow outside working hours.',
+    'Owners set bot name, greeting, colour and answers — live preview, analytics, teach-the-bot.',
+    'Live, customisable and embeddable — built for AI-automation demand.',
+    'https://fahad-ai-chatbot.web.app',
+    'https://github.com/fahadRiaz008/ai-chatbot',
+    chatbotIconBytes,
+  ),
+  _Project(
+    'FULL-STACK · 02',
     'Phintech — School LMS',
     'LIVE',
     'Admin, Teacher & Student dashboards, fees PDF bills, reports and notifications.',
@@ -1707,7 +1719,7 @@ final _projects = [
     phintechIconBytes,
   ),
   _Project(
-    'FLUTTER WEB · 02',
+    'FLUTTER WEB · 03',
     'Inventory Management',
     'LIVE',
     'Stock, purchase orders and sales orders with animated UI.',
@@ -1719,7 +1731,7 @@ final _projects = [
     inventoryIconBytes,
   ),
   _Project(
-    'FINAL YEAR PROJECT · 03',
+    'FINAL YEAR PROJECT · 04',
     'MessMaster',
     'FYP · A+',
     'Hostel mess system for University of Gujrat — attendance, billing, daily menu.',
@@ -1731,7 +1743,7 @@ final _projects = [
     messmasterIconBytes,
   ),
   _Project(
-    'MOBILE APP · 04',
+    'MOBILE APP · 05',
     'ChatFlow Messenger',
     'LIVE',
     'Real-time 1-on-1 messaging with presence and delivery receipts.',
@@ -1741,18 +1753,6 @@ final _projects = [
     'https://chatflow-cbcb1.web.app',
     'https://github.com/fahadRiaz008/chatflow',
     chatflowIconBytes,
-  ),
-  _Project(
-    'AI AUTOMATION · 05',
-    'AI Chatbot for Business',
-    'LIVE',
-    'Customisable AI chatbot studio — each business sets its own bot, answers and leads.',
-    'Businesses lose customers when replies are slow outside working hours.',
-    'Chatbot studio where owners write their bot name, greeting, colour and answers — live chat preview, analytics and teach-the-bot.',
-    'Live product businesses can customise and embed; built for international AI-automation demand.',
-    'https://fahad-ai-chatbot.web.app',
-    'https://github.com/fahadRiaz008/ai-chatbot',
-    chatbotIconBytes,
   ),
 ];
 
@@ -1767,7 +1767,7 @@ class _Projects extends StatefulWidget {
 class _ProjectsState extends State<_Projects> {
   late final PageController _pc;
   int _index = 0;
-  static const _slugs = ['phintech','inventory','messmaster','chatflow','ai-chatbot'];
+  static const _slugs = ['ai-chatbot','phintech','inventory','messmaster','chatflow'];
 
   @override
   void initState() {
